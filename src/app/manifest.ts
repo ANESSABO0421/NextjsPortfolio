@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: site.shortSummary,
     start_url: "/",
     display: "standalone",
-    background_color: "#0f0f10",
-    theme_color: "#0f0f10",
+    background_color: "#a6d4ef",
+    theme_color: "#a6d4ef",
     icons: [
       {
         src: "/anees-aboo3.png",

@@ -22,10 +22,11 @@ export default async function Icon() {
           justifyContent: 'center',
           borderRadius: '50%',
           overflow: 'hidden',
-          backgroundColor: '#a3a3a3',
+          backgroundColor: '#a6d4ef',
         }}
       >
         <img
+          alt=""
           src={imageBase64}
           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
         />

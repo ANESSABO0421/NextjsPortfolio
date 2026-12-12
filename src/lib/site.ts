@@ -38,19 +38,10 @@ export const site = {
   ],
 } as const;
 
-export interface NavSection {
-  id: string;
-  label: string;
-}
-
-// Ids are kept from the previous build so existing /#hash links keep working.
-export const sections: NavSection[] = [
-  { id: "hero", label: "Home" },
-  { id: "about", label: "About" },
-  { id: "works", label: "Work" },
-  { id: "experience", label: "Experience" },
-  { id: "skills", label: "Stack" },
-  { id: "contact", label: "Contact" },
-];
-
-export const pad2 = (value: number) => String(value).padStart(2, "0");
+export const navigation = [
+  { href: "/#about", label: "About" },
+  { href: "/#works", label: "Work" },
+  { href: "/#experience", label: "Route" },
+  { href: "/#skills", label: "Tools" },
+  { href: "/contact", label: "Contact" },
+] as const;

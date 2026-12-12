@@ -20,6 +20,8 @@ export interface ProjectEntry {
   category: string;
   /** One-line pitch used by the editorial spreads on the home page. */
   tagline: string;
+  /** One plain sentence: who it is for and what it does. */
+  summary: string;
   /** A real frame pulled from the project's own screen recording. */
   poster?: string;
   /** Optional screen-recording that plays inside the device mockup instead of the static poster. */
@@ -56,6 +58,7 @@ const projects: ProjectEntry[] = [
     listTitle: "D-AIDE Nexus",
     category: "Admission & University Processing ERP",
     tagline: "I built a full-stack ERP that takes a student from admission at a learning centre to a university enrollment number in one workspace.",
+    summary: "Takes a student from a learning-centre admission to a university enrollment number, with documents, payments and verification in one workspace.",
     poster: "/posters/d-aide-nexus.jpg",
     video: "/video/D-Aide-Nexus.mp4",
     accent: "#38bdb0",
@@ -151,6 +154,7 @@ const projects: ProjectEntry[] = [
     listTitle: "Obsera",
     category: "Enterprise ERP & Operations Platform",
     tagline: "One platform replacing an academy group's legacy software — HR, admissions, payroll and attendance.",
+    summary: "Replaced an academy group’s legacy software. Admissions, payroll, attendance, leave and studio bookings across three regional offices.",
     poster: "/posters/obsera.jpg",
     video: "/video/Obsera.mp4",
     accent: "#e2338f",
@@ -323,6 +327,7 @@ const projects: ProjectEntry[] = [
     listTitle: "Spendova",
     category: "React Native / AI Mobile",
     tagline: "Speak a transaction, get an insight — a voice-first expense tracker with Gemini analytics.",
+    summary: "An expense tracker you talk to. Say what you spent and Gemini turns the history into something readable.",
     poster: "/posters/spendova.jpg",
     video: "/video/Spendova.mp4",
     accent: "#3d7bff",
@@ -359,6 +364,7 @@ const projects: ProjectEntry[] = [
     listTitle: "Malappuram FC Ultras",
     category: "Next.js / Community Platform",
     tagline: "A home for the Ultras — standings, fixtures, galleries and news the club runs itself.",
+    summary: "The supporters’ site for Malappuram FC. The club updates standings, fixtures, galleries and news itself.",
     poster: "/posters/malappuram-fc.jpg",
     video: "/video/Ultrasmalappuram.mp4",
     accent: "#e5322d",
@@ -395,6 +401,7 @@ const projects: ProjectEntry[] = [
     listTitle: "KrisCorp",
     category: "Next.js / Corporate Site",
     tagline: "A construction company's showroom and lead engine — SEO-first, set in motion with GSAP.",
+    summary: "A construction company’s showroom, built to be found on Google and to turn visitors into enquiries.",
     poster: "/posters/kriscorp.jpg",
     video: "/video/Kriscorp.mp4",
     accent: "#e0663a",
@@ -431,6 +438,7 @@ const projects: ProjectEntry[] = [
     listTitle: "DevPulse",
     category: "AI / Developer Tools",
     tagline: "Paste code, get a scored review — Claude-powered analysis with a history you can come back to.",
+    summary: "Paste code, get a scored review from Claude, and come back later to see how it has changed.",
     poster: "/posters/devpulse.jpg",
     video: "/video/Devpulse.mp4",
     accent: "#3ad0e6",
@@ -467,6 +475,7 @@ const projects: ProjectEntry[] = [
     listTitle: "Synapse",
     category: "Socket.io / Real-Time Platform",
     tagline: "An NSS unit's control room — live group chat, payments and certificates from one codebase.",
+    summary: "Runs an NSS unit. Group chat, payments and certificates, with a dashboard for each role.",
     accent: "#c9fd34",
     device: "laptop",
     role: "Full Stack Development & Real-Time Systems",

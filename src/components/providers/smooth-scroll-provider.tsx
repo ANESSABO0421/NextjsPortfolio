@@ -3,17 +3,14 @@
 import { useEffect } from "react";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
-import { setLenis, useLenis } from "@/lib/stores";
-
-export { useLenis };
+import { setLenis } from "@/lib/stores";
 
 const easeOutExpo = (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t));
 
 /**
  * Lenis smooth scrolling, driven by GSAP's ticker so Lenis, ScrollTrigger and
  * every other per-frame animation on the page share one requestAnimationFrame
- * loop. The instance is published through an external store (not React
- * state), so consumers can read it without re-render cascades.
+ * loop.
  */
 export default function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {

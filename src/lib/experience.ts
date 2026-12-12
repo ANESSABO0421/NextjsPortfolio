@@ -7,6 +7,8 @@ export interface Role {
   short: string;
   /** Printed under each stop on the route map, metro-sign style. */
   station: string;
+  /** The same place name in Malayalam, as on a bus destination board. */
+  stationMl?: string;
   location: string;
   title: string;
   start: string;
@@ -27,6 +29,7 @@ export const roles: Role[] = [
     company: "Softroniics",
     short: "Softroniics",
     station: "Perinthalmanna",
+    stationMl: "പെരിന്തൽമണ്ണ",
     location: "Perinthalmanna",
     title: "MERN Stack Developer Intern",
     start: "May 2025",
@@ -48,6 +51,7 @@ export const roles: Role[] = [
     company: "Necttos OPC Private Limited",
     short: "Necttos",
     station: "Pattambi",
+    stationMl: "പട്ടാമ്പി",
     location: "Pattambi",
     title: "Full Stack Developer",
     start: "Nov 2025",
@@ -92,6 +96,7 @@ export const roles: Role[] = [
     company: "XY-NEX Learning & Alans Academy",
     short: "XY-NEX & Alans",
     station: "Kozhikode",
+    stationMl: "കോഴിക്കോട്",
     location: "Kozhikode",
     title: "Full Stack Developer",
     start: "Jul 2026",

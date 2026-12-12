@@ -2,274 +2,144 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { ArrowDownRight, Globe } from "lucide-react";
-import { gsap, useGSAP, prefersReducedMotion, hasFinePointer } from "@/lib/gsap";
-import { useIntroDone, usePageRevealed } from "@/lib/stores";
+import { gsap, hasFinePointer, prefersReducedMotion } from "@/lib/gsap";
+import { whenIntroDone } from "@/lib/stores";
 import { site } from "@/lib/site";
-import TextReveal from "@/components/ui/text-reveal";
+import { scrollToHash } from "@/components/providers/transition-provider";
+import Ribbon, { gutterWidth, route, stripeWidth } from "@/components/ui/ribbon";
+import TransitionLink from "@/components/ui/transition-link";
 
-const statement =
-  "I build ERPs, web apps and real-time tools for education and business.";
+const lines = site.name.split(" ");
 
-// Copies of the name in the marquee track — enough to cover any viewport.
-const COPIES = 3;
-const BASE_SPEED = 85; // px / second at rest
-const MAX_BOOST = 1400; // extra px / second while scrolling hard
+/** Both passes of the stripe are measured from the same boxes, so they always meet. */
+function wrapAround(w: number, h: number, host: HTMLElement) {
+  const s = stripeWidth();
+  const portrait = host.querySelector<HTMLElement>(".portrait")!;
+  const intro = host.querySelector<HTMLElement>(".intro")!;
+  const cx = w * (w < 768 ? 0.6 : 0.73);
+  const gap = s * 1.3;
+  // Wide screens put the caption under the front pass, so it clears the caption.
+  const front = w < 768 ? h - portrait.offsetHeight * 0.48 + gap : intro.offsetTop - s * 0.5 - 14;
+  const behind = front - gap;
+  const right = Math.min(w - s * 0.62, cx + portrait.offsetWidth * 0.56);
+  const exit = gutterWidth() + s / 2;
+  return { s, behind, front, right, exit, mid: (behind + front) / 2, r: gap / 2 };
+}
 
-/** The name, set huge, endlessly drifting — and it reacts to scrolling. */
-function useMarquee(trackRef: React.RefObject<HTMLDivElement | null>) {
+const passBehind = (w: number, h: number, host: HTMLElement) => {
+  const g = wrapAround(w, h, host);
+  return route([[-g.s, g.behind], [g.right, g.behind], [g.right, g.mid]], g.r);
+};
+const passInFront = (w: number, h: number, host: HTMLElement) => {
+  const g = wrapAround(w, h, host);
+  return route([[g.right, g.mid], [g.right, g.front], [g.exit, g.front], [g.exit, h + 1]], g.r);
+};
+
+/** Letters near the pointer stretch; the rest of the line gives up the width. */
+function useStretch(ref: React.RefObject<HTMLDivElement | null>) {
   useEffect(() => {
-    const track = trackRef.current;
-    if (!track || prefersReducedMotion()) return;
+    const root = ref.current;
+    if (!root || prefersReducedMotion()) return;
+    const rows = Array.from(root.children).map((row) =>
+      Array.from(row.children as HTMLCollectionOf<HTMLElement>).map((el) => ({ el, now: 75, goal: 100 }))
+    );
+    const letters = rows.flat();
+    let settled = false;
 
-    let groupWidth = 0;
-    let x = 0;
-    let direction = -1;
-    let boost = 0;
-    let lastScroll = window.scrollY;
-
-    const measure = () => {
-      const first = track.firstElementChild as HTMLElement | null;
-      groupWidth = first ? first.getBoundingClientRect().width : 0;
+    const tick = () => {
+      if (settled) return;
+      settled = true;
+      for (const letter of letters) {
+        const next = letter.now + (letter.goal - letter.now) * 0.11;
+        if (Math.abs(letter.goal - next) > 0.05) settled = false;
+        letter.now = next;
+        letter.el.style.setProperty("--w", `${next.toFixed(2)}%`);
+      }
     };
-    measure();
-    void document.fonts?.ready.then(measure);
-    window.addEventListener("resize", measure);
+    letters.forEach((letter) => letter.el.style.setProperty("--w", "75%"));
+    const cancelWait = whenIntroDone(() => gsap.ticker.add(tick));
 
-    const tick = (_time: number, deltaMs: number) => {
-      if (!groupWidth) return;
-      const dt = Math.min(deltaMs, 64) / 1000;
-      const scroll = window.scrollY;
-      const velocity = dt > 0 ? (scroll - lastScroll) / dt : 0;
-      lastScroll = scroll;
-
-      // Scrolling down speeds it up in its own direction; scrolling up flips it.
-      if (Math.abs(velocity) > 40) direction = velocity > 0 ? -1 : 1;
-      const target = Math.min(MAX_BOOST, Math.abs(velocity) * 0.6);
-      boost += (target - boost) * Math.min(1, dt * 6);
-
-      x += direction * (BASE_SPEED + boost) * dt;
-      if (x <= -groupWidth) x += groupWidth;
-      if (x > 0) x -= groupWidth;
-      track.style.transform = `translate3d(${x.toFixed(2)}px,0,0)`;
+    const onMove = (event: PointerEvent) => {
+      rows.forEach((row) => {
+        const pull = row.map(({ el }) => {
+          const box = el.getBoundingClientRect();
+          const dx = (event.clientX - box.left - box.width / 2) / (window.innerWidth * 0.13);
+          const dy = (event.clientY - box.top - box.height / 2) / (window.innerHeight * 0.4);
+          return Math.exp(-(dx * dx + dy * dy));
+        });
+        const mean = pull.reduce((sum, v) => sum + v, 0) / pull.length;
+        row.forEach((letter, i) => {
+          letter.goal = Math.min(125, Math.max(75, 100 + (pull[i] - mean) * 58));
+        });
+      });
+      settled = false;
     };
-
-    gsap.ticker.add(tick);
+    const onLeave = () => {
+      letters.forEach((letter) => (letter.goal = 100));
+      settled = false;
+    };
+    const section = root.parentElement;
+    if (hasFinePointer()) {
+      section?.addEventListener("pointermove", onMove, { passive: true });
+      section?.addEventListener("pointerleave", onLeave);
+    }
     return () => {
+      cancelWait();
       gsap.ticker.remove(tick);
-      window.removeEventListener("resize", measure);
+      section?.removeEventListener("pointermove", onMove);
+      section?.removeEventListener("pointerleave", onLeave);
     };
-  }, [trackRef]);
+  }, [ref]);
 }
 
 export default function Hero() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const portraitRef = useRef<HTMLDivElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const introDone = useIntroDone();
-  const revealed = usePageRevealed();
-  const ready = introDone && revealed;
-
-  useMarquee(trackRef);
-
-  /* ── Entrance — waits for the intro / route curtain ────────────────── */
-  useGSAP(
-    () => {
-      const section = sectionRef.current;
-      if (!section) return;
-      const rise = gsap.utils.toArray<HTMLElement>("[data-rise]", section);
-      const fade = gsap.utils.toArray<HTMLElement>("[data-fade]", section);
-      const slide = gsap.utils.toArray<HTMLElement>("[data-slide]", section);
-      const portrait = section.querySelector<HTMLElement>("[data-portrait-inner]");
-      const arrow = section.querySelector<HTMLElement>("[data-arrow]");
-
-      gsap.set(section.querySelectorAll(".intro-hidden"), { visibility: "visible" });
-      if (prefersReducedMotion()) return;
-
-      if (!ready) {
-        gsap.set(rise, { yPercent: 105 });
-        gsap.set(fade, { opacity: 0, y: 28 });
-        gsap.set(slide, { xPercent: -110 });
-        gsap.set(portrait, { yPercent: 10, opacity: 0, scale: 1.06 });
-        gsap.set(arrow, { opacity: 0, scale: 0.4, rotate: -45 });
-        return;
-      }
-
-      gsap
-        .timeline({ defaults: { ease: "expo.out" } })
-        .to(portrait, { yPercent: 0, opacity: 1, scale: 1, duration: 2 }, 0)
-        .to(rise, { yPercent: 0, duration: 1.7, stagger: 0.08 }, 0.25)
-        .to(slide, { xPercent: 0, duration: 1.4 }, 0.7)
-        .to(fade, { opacity: 1, y: 0, duration: 1.2, stagger: 0.1 }, 0.8)
-        .to(arrow, { opacity: 1, scale: 1, rotate: 0, duration: 1.1, ease: "back.out(2)" }, 1.0);
-    },
-    { scope: sectionRef, dependencies: [ready] }
-  );
-
-  /* ── Scroll — the portrait drifts slower than the page, copy lifts away ─ */
-  useGSAP(
-    () => {
-      const section = sectionRef.current;
-      if (!section || prefersReducedMotion()) return;
-      const scrub = {
-        trigger: section,
-        start: "top top",
-        end: "bottom top",
-        scrub: 0.6,
-        invalidateOnRefresh: true,
-      };
-      gsap.to(portraitRef.current, { yPercent: 9, scale: 1.1, ease: "none", scrollTrigger: scrub });
-      gsap.to("[data-lift]", { y: -90, opacity: 0, ease: "none", scrollTrigger: { ...scrub, end: "60% top" } });
-      gsap.to("[data-pill]", { xPercent: -60, ease: "none", scrollTrigger: { ...scrub, end: "70% top" } });
-      gsap.to("[data-marquee]", { yPercent: 18, ease: "none", scrollTrigger: scrub });
-    },
-    { scope: sectionRef }
-  );
-
-  /* ── Pointer parallax — layers follow the cursor at different depths ── */
-  useGSAP(
-    () => {
-      const section = sectionRef.current;
-      if (!section || prefersReducedMotion() || !hasFinePointer()) return;
-      const layers = gsap.utils.toArray<HTMLElement>("[data-depth]", section).map((el) => ({
-        depth: Number(el.dataset.depth),
-        x: gsap.quickTo(el, "x", { duration: 1.1, ease: "power3.out" }),
-        y: gsap.quickTo(el, "y", { duration: 1.1, ease: "power3.out" }),
-      }));
-      const onMove = (event: PointerEvent) => {
-        if (event.pointerType !== "mouse") return;
-        const nx = event.clientX / window.innerWidth - 0.5;
-        const ny = event.clientY / window.innerHeight - 0.5;
-        layers.forEach(({ depth, x, y }) => {
-          x(nx * depth);
-          y(ny * depth * 0.6);
-        });
-      };
-      const onLeave = () => layers.forEach(({ x, y }) => (x(0), y(0)));
-      section.addEventListener("pointermove", onMove, { passive: true });
-      section.addEventListener("pointerleave", onLeave);
-      return () => {
-        section.removeEventListener("pointermove", onMove);
-        section.removeEventListener("pointerleave", onLeave);
-      };
-    },
-    { scope: sectionRef }
-  );
-
-  const group = (
-    <span className="flex shrink-0 items-center">
-      <span className="px-[0.18em]">Anees Aboobacker</span>
-      <span aria-hidden className="px-[0.1em] font-light">—</span>
-    </span>
-  );
+  const nameRef = useRef<HTMLDivElement>(null);
+  useStretch(nameRef);
 
   return (
-    <section
-      id="hero"
-      ref={sectionRef}
-      aria-labelledby="hero-title"
-      className="relative h-[100svh] min-h-[600px] w-full overflow-hidden bg-pal-slate text-white"
-    >
+    <section id="hero" aria-labelledby="hero-title" className="hero">
       <h1 id="hero-title" className="sr-only">
-        {site.name} — {site.role}
+        {site.name}, {site.role}
       </h1>
-
-      {/* Studio light — a soft glow behind the head, vignette at the edges */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(48% 62% at 50% 40%, rgba(255,255,255,0.22), rgba(255,255,255,0) 70%), radial-gradient(120% 90% at 50% 100%, rgba(40,52,58,0.28), rgba(40,52,58,0) 60%)",
-        }}
-      />
-
-      {/* Portrait */}
-      <div className="absolute inset-x-0 bottom-0 z-10 flex justify-center">
-        <div ref={portraitRef} className="relative aspect-[1792/2390] h-[64svh] origin-bottom sm:h-[90svh]">
-          <div data-depth="-22" className="absolute inset-0">
-            <div data-portrait-inner className="intro-hidden absolute inset-0">
-              <Image
-                src={site.portrait}
-                alt={`Portrait of ${site.name}`}
-                fill
-                preload
-                sizes="(max-width: 640px) 90vw, 70svh"
-                className="select-none object-contain object-bottom drop-shadow-[0_30px_60px_rgba(30,40,46,0.35)]"
-              />
-            </div>
-          </div>
-        </div>
+      <div ref={nameRef} aria-hidden className="name display">
+        {lines.map((line, n) => (
+          <span key={line} className={n === 0 ? "first" : "last"}>
+            {Array.from(line).map((letter, i) => (
+              <i key={i}>{letter}</i>
+            ))}
+          </span>
+        ))}
       </div>
 
-      {/* Top-left statement */}
-      <div data-lift className="absolute left-0 top-[22svh] z-30 hidden px-gutter md:block">
-        <TextReveal
-          text={statement}
-          ready={ready}
-          delay={0.7}
-          className="intro-hidden max-w-[17rem] text-[clamp(0.9rem,1vw,1.05rem)] font-normal leading-[1.4] text-white/90"
+      <Ribbon build={passBehind} draw="load" delay={0.35} duration={1.0} ease="power2.in" style={{ zIndex: 2 }} />
+      <div className="portrait">
+        <Image
+          src={site.portrait}
+          alt={`${site.name}, smiling, in a navy sweatshirt`}
+          fill
+          preload
+          sizes="(max-width: 768px) 80vw, 50vw"
+          className="object-contain object-bottom"
         />
       </div>
+      <Ribbon build={passInFront} draw="load" delay={1.35} duration={1.1} ease="power2.out" style={{ zIndex: 4 }} />
 
-      {/* Right — arrow + role */}
-      <div
-        data-lift
-        data-depth="14"
-        className="absolute inset-x-0 top-[13svh] z-30 px-gutter sm:top-[22svh] sm:text-right"
-      >
-        <span data-arrow className="intro-hidden hero-arrow mb-4 block w-fit sm:mb-6 sm:ml-auto">
-          <ArrowDownRight className="h-7 w-7 sm:h-9 sm:w-9" strokeWidth={1.25} />
-        </span>
-        <p className="font-medium leading-[1.12] tracking-[-0.035em] text-[clamp(1.25rem,2.1vw,2.2rem)]">
-          <span className="block overflow-hidden pb-[0.1em]">
-            <span data-rise className="intro-hidden block">Full Stack</span>
-          </span>
-          <span className="block overflow-hidden pb-[0.1em]">
-            <span data-rise className="intro-hidden block">MERN Developer</span>
-          </span>
-        </p>
-      </div>
-
-      {/* Location pill — a dark capsule hugging the left edge */}
-      <div
-        data-pill
-        className="absolute left-0 top-[40svh] z-30 sm:top-[44svh]"
-      >
-        <div
-          data-slide
-          className="intro-hidden flex items-center gap-5 rounded-r-full bg-[#1b2124] py-3 pl-gutter pr-3 sm:gap-6 sm:py-3"
-        >
-          <p className="text-[0.95rem] font-medium leading-[1.2] tracking-[-0.02em] sm:text-[clamp(0.95rem,1.1vw,1.15rem)]">
-            Located
-            <br />
-            in {site.region.split(",")[0]},
-            <br />
-            India
-          </p>
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/20 sm:h-16 sm:w-16">
-            <Globe className="orbit h-7 w-7 sm:h-8 sm:w-8" style={{ ["--orbit-speed" as string]: "14s" }} strokeWidth={1.1} />
-          </span>
-        </div>
-      </div>
-
-      {/* The name — an endless ribbon in front of the portrait */}
-      <div
-        data-marquee
-        aria-hidden
-        className="absolute inset-x-0 bottom-[calc(var(--lap)+1.5svh)] z-20 overflow-hidden"
-      >
-        <div data-rise className="intro-hidden">
-          <div
-            ref={trackRef}
-            className="flex w-max select-none whitespace-nowrap font-medium leading-[0.84] tracking-[-0.045em] text-[min(15vw,25svh)] will-change-transform"
+      <div className="intro">
+        <p>I build the admission, payroll and attendance software that academies in Kerala run on.</p>
+        <div className="cta">
+          <a
+            href="#works"
+            className="btn"
+            onClick={(event) => {
+              event.preventDefault();
+              scrollToHash("#works");
+            }}
           >
-            {Array.from({ length: COPIES }, (_, i) => (
-              <span key={i} className="flex shrink-0">
-                {group}
-              </span>
-            ))}
-          </div>
+            See the work
+          </a>
+          <TransitionLink href="/contact" label="Contact" className="link">
+            Write to me
+          </TransitionLink>
         </div>
       </div>
     </section>

@@ -6,10 +6,5 @@ export const size = OG_SIZE;
 export const contentType = "image/png";
 
 export default function OpengraphImage() {
-  return portraitCard({
-    eyebrow: `${site.name} — Contact`,
-    lines: ["Write to", "Anees."],
-    subtitle: site.email,
-    detail: `${site.phone} · ${site.region}`,
-  });
+  return portraitCard({ lines: ["Anees", "Aboobacker"], subtitle: `Write to ${site.email}` });
 }

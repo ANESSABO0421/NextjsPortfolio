@@ -20,10 +20,11 @@ export default async function AppleIcon() {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: '#111112',
+          backgroundColor: '#a6d4ef',
         }}
       >
         <img
+          alt=""
           src={imageBase64}
           style={{ width: '100%', height: '100%', objectFit: 'cover' }}
         />
