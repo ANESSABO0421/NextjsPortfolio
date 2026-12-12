@@ -56,6 +56,8 @@ const projects: ProjectEntry[] = [
     listTitle: "D-AIDE Nexus",
     category: "Admission & University Processing ERP",
     tagline: "I built a full-stack ERP that takes a student from admission at a learning centre to a university enrollment number in one workspace.",
+    poster: "/posters/d-aide-nexus.jpg",
+    video: "/video/D-Aide-Nexus.mp4",
     accent: "#38bdb0",
     device: "laptop",
     credits: "I built this with one other developer as a team of two.",

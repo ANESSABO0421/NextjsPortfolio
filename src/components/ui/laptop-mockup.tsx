@@ -12,8 +12,10 @@ interface LaptopMockupProps {
  */
 export default function LaptopMockup({ children, className }: LaptopMockupProps) {
   return (
-    <div className={cn("relative w-full", className)}>
-      <div className="relative rounded-t-[clamp(0.8rem,1.5vw,1.5rem)] rounded-b-[0.35rem] bg-[#0d0d0f] p-[1.5%] pb-[2.2%] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]">
+    <div className={cn("relative w-full [perspective:1800px]", className)}>
+      <div
+        data-laptop-lid
+        className="relative origin-bottom [backface-visibility:hidden] will-change-transform [transform-style:preserve-3d] rounded-t-[clamp(0.8rem,1.5vw,1.5rem)] rounded-b-[0.35rem] bg-[#0d0d0f] p-[1.5%] pb-[2.2%] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)]">
         <div className="relative aspect-[16/10] overflow-hidden rounded-[0.3rem] bg-black">
           {children}
           <span

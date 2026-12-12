@@ -15,7 +15,6 @@ import PreviewVideo from "@/components/ui/preview-video";
 import PhoneMockup from "@/components/ui/phone-mockup";
 import LaptopMockup from "@/components/ui/laptop-mockup";
 import SocketDiagram from "@/components/ui/socket-diagram";
-import AdmissionWorkflow from "@/components/ui/admission-workflow";
 
 const host = (url: string) => new URL(url).host.replace(/^www\./, "");
 const longestWord = (title: string) => Math.max(...title.split(" ").map((word) => word.length));
@@ -75,6 +74,23 @@ export default function CaseStudy({ project }: { project: ProjectDetail }) {
           y: 0,
           ease: "none",
           scrollTrigger: { trigger: "[data-stage]", start: "top bottom", end: "top 15%", scrub: true },
+        }
+      );
+
+      gsap.fromTo(
+        "[data-laptop-lid]",
+        { rotateX: -100, transformPerspective: 1600, transformOrigin: "50% 100%" },
+        {
+          rotateX: 0,
+          ease: "none",
+          scrollTrigger: {
+            trigger: "[data-stage]",
+            start: "top top",
+            end: "+=90%",
+            scrub: 0.5,
+            pin: true,
+            anticipatePin: 1,
+          },
         }
       );
 
@@ -199,9 +215,7 @@ export default function CaseStudy({ project }: { project: ProjectDetail }) {
         className="relative overflow-hidden bg-void px-gutter py-20 text-fg sm:py-28"
       >
         <div data-device className="relative mx-auto flex w-full max-w-[68rem] justify-center will-change-transform">
-          {project.id === "d-aide-nexus" ? (
-            <AdmissionWorkflow className="max-w-[42rem]" />
-          ) : project.device === "phone" ? (
+          {project.device === "phone" ? (
             <PhoneMockup
               video={project.video}
               poster={project.poster}
