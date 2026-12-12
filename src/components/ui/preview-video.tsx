@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { isTouchDevice } from "@/lib/gsap";
 
 interface PreviewVideoProps {
   src: string;
@@ -10,8 +11,7 @@ interface PreviewVideoProps {
   label: string;
   className?: string;
   /**
-   * Drives playback explicitly (e.g. a hovered item). Left undefined, the clip
-   * plays whenever it scrolls into view.
+   * Set false to hold a clip that is on screen but not the chosen one.
    */
   active?: boolean;
 }
@@ -24,16 +24,17 @@ function shouldStayStill() {
 }
 
 /**
- * Project screen-recording player. The source is only attached once the clip
- * is actually needed — on activation, or when it nears the viewport — and
- * playback pauses again when it is not. Reduced-motion and Save-Data users
- * get the poster frame and nothing is downloaded.
+ * Project screen-recording player. It plays only while it is on screen (and
+ * active, when that is controlled), and downloads nothing before then. A copy
+ * hidden by CSS never intersects, so it never loads. Reduced-motion and
+ * Save-Data users get the poster frame.
  */
-export default function PreviewVideo({ src, poster, label, className = "", active }: PreviewVideoProps) {
+export default function PreviewVideo({ src, poster, label, className = "", active = true }: PreviewVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [shouldLoad, setShouldLoad] = useState(false);
   const [near, setNear] = useState(false);
-  const controlled = active !== undefined;
+  const [inView, setInView] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const playing = inView && active;
 
   // Browsers fetch every poster up front, even for hidden players, so it is
   // only attached once the player is displayed and close to the screen.
@@ -53,57 +54,39 @@ export default function PreviewVideo({ src, poster, label, className = "", activ
   }, []);
 
   useEffect(() => {
-    if (!controlled) return;
     const video = videoRef.current;
     if (!video || shouldStayStill()) return;
-    if (active) {
-      if (video.getAttribute("src")) void video.play().catch(() => {});
-      else setShouldLoad(true);
-    } else {
-      video.pause();
-    }
-  }, [active, controlled]);
-
-  useEffect(() => {
-    if (controlled) return;
-    const video = videoRef.current;
-    if (!video || shouldStayStill()) return;
-
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting) {
-          if (video.getAttribute("src")) void video.play().catch(() => {});
-          else setShouldLoad(true);
-        } else {
-          video.pause();
-        }
+        setInView(entry.isIntersecting);
+        if (entry.isIntersecting && active) setLoaded(true);
       },
-      { rootMargin: "240px 0px" }
+      // Phones play one at a time: only the clip crossing the middle of the screen.
+      { rootMargin: isTouchDevice() ? "-45% 0px -45% 0px" : "120px 0px" }
     );
     observer.observe(video);
     return () => observer.disconnect();
-  }, [controlled]);
+  }, [active]);
 
-  // The src attribute only exists after the re-render that shouldLoad
-  // triggers, so playback has to start here rather than in the effects above.
+  // `loaded` is a dependency because src only exists after that re-render.
   useEffect(() => {
-    if (!shouldLoad) return;
     const video = videoRef.current;
     if (!video) return;
-    if (controlled ? active : true) void video.play().catch(() => {});
-  }, [shouldLoad, active, controlled]);
+    if (playing && loaded) void video.play().catch(() => {});
+    else video.pause();
+  }, [playing, loaded]);
 
   return (
     <video
       ref={videoRef}
-      src={shouldLoad ? src : undefined}
+      src={loaded ? src : undefined}
       poster={near && poster ? `/_next/image?url=${encodeURIComponent(poster)}&w=1080&q=75` : undefined}
       aria-label={label}
       muted
       loop
       playsInline
       disablePictureInPicture
-      preload={shouldLoad ? "metadata" : "none"}
+      preload={loaded ? "metadata" : "none"}
       className={className}
     />
   );

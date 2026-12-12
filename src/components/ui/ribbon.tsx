@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { gsap, ScrollTrigger, useGSAP, prefersReducedMotion } from "@/lib/gsap";
+import { gsap, isTouchDevice, ScrollTrigger, useGSAP, prefersReducedMotion } from "@/lib/gsap";
 import { whenIntroDone } from "@/lib/stores";
 
 // Paths are normalised to this length. GSAP rounds px values to whole numbers,
@@ -84,6 +84,10 @@ export default function Ribbon({
       if (!svg || !host) return;
       const paths = Array.from(svg.querySelectorAll("path"));
 
+      // Redrawing a page-long stripe on every scroll frame is too much painting
+      // for phones. There it is simply painted once and scrolls into view.
+      const still = prefersReducedMotion() || (draw !== "load" && isTouchDevice());
+
       const layout = () => {
         const d = build(host.clientWidth, host.clientHeight, host);
         const s = stripeWidth();
@@ -97,7 +101,7 @@ export default function Ribbon({
       let depth: number[] = [];
       const measure = () => {
         layout();
-        if (draw !== "follow") return;
+        if (still || draw !== "follow") return;
         const length = paths[0].getTotalLength();
         let max = -Infinity;
         depth = Array.from({ length: STEPS + 1 }, (_, i) => {
@@ -110,7 +114,7 @@ export default function Ribbon({
       observer.observe(host);
 
       let cancelWait: (() => void) | undefined;
-      if (prefersReducedMotion()) gsap.set(paths, { strokeDashoffset: 0 });
+      if (still) gsap.set(paths, { strokeDashoffset: 0 });
       else if (draw === "load") {
         const tween = gsap.fromTo(
           paths,

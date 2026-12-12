@@ -39,6 +39,8 @@
 
 html.lenis, html.lenis body { height: auto; }
 .lenis-stopped { overflow: clip; }
+/* The page holds still behind the open menu, with or without Lenis. */
+html:has(.menu[open]) { overflow: hidden; }
 
 /* ── Type ─────────────────────────────────────────────────────────── */
 .display {
@@ -224,7 +226,9 @@ html[data-intro="play"] .preloader {
 .stop .ml { font-size: clamp(1.15rem, 2vw, 2rem); color: var(--sky); }
 .stop .detail { display: grid; gap: 0.8rem 3rem; margin-top: 1.4rem; }
 .stop ul { display: grid; gap: 0.7rem; max-width: 40rem; }
-@media (max-width: 47.9rem) { .stop[data-on="true"] .place { font-stretch: 84%; } .stop .place { font-size: 11.5vw; } }
+@media (max-width: 47.9rem) { .stop .place { font-size: 11.5vw; } }
+/* Animating letter width re-lays out text mid-scroll, so touch screens skip it. */
+@media (hover: none) and (pointer: coarse) { .stop .place, .stop[data-on="true"] .place { font-stretch: 84%; transition: none; } }
 @media (min-width: 64rem) {
   .stop .detail { grid-template-columns: 19rem 1fr; }
   .stop.shift { padding-left: calc(var(--gutter) + var(--stripe) + 1.6rem + 12vw); }

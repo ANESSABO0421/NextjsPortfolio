@@ -101,7 +101,8 @@ export default function Menu() {
     const samePage = url.pathname === pathname;
     const jump = () => {
       if (url.hash) scrollToHash(url.hash, true);
-      else getLenis()?.scrollTo(0, { immediate: true, force: true });
+      else if (getLenis()) getLenis()?.scrollTo(0, { immediate: true, force: true });
+      else window.scrollTo(0, 0);
     };
     timeline.current?.kill();
 

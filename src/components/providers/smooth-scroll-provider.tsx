@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Lenis from "lenis";
-import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { gsap, isTouchDevice, ScrollTrigger } from "@/lib/gsap";
 import { setLenis } from "@/lib/stores";
 
 const easeOutExpo = (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t));
@@ -14,6 +14,13 @@ const easeOutExpo = (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t));
  */
 export default function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
+    // Lenis listens to touches in a way that makes the browser wait for scripts
+    // before every swipe. Native touch scrolling is already smooth.
+    if (isTouchDevice()) {
+      void document.fonts?.ready.then(() => ScrollTrigger.refresh());
+      return;
+    }
+
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const lenis = new Lenis({

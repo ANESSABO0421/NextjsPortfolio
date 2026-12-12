@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  allowedDevOrigins: ["192.168.1.8"],
+  allowedDevOrigins: ["192.168.1.*"],
   // AVIF first: the hero portrait is a large cut-out and shrinks the most.
   images: { formats: ["image/avif", "image/webp"] },
   // Static assets in /public are content-hashed by filename convention here,

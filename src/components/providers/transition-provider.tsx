@@ -65,7 +65,8 @@ export default function TransitionProvider({ children }: { children: React.React
       // Same page: just scroll there.
       if (url.pathname === window.location.pathname) {
         if (url.hash) scrollToHash(url.hash);
-        else getLenis()?.scrollTo(0, { duration: 1.6, force: true });
+        else if (getLenis()) getLenis()?.scrollTo(0, { duration: 1.6, force: true });
+        else window.scrollTo({ top: 0, behavior: "smooth" });
         return;
       }
 
@@ -133,7 +134,12 @@ export default function TransitionProvider({ children }: { children: React.React
 
         gsap.set(overlay, { visibility: "hidden", pointerEvents: "none" });
         activeRef.current = false;
+        // A refresh puts back the scroll position it remembers, which can still
+        // be the previous page's. Forget it, and hold the current one.
+        const y = window.scrollY;
+        ScrollTrigger.clearScrollMemory();
         ScrollTrigger.refresh();
+        if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
       };
 
       void run();
