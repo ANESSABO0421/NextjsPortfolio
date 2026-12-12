@@ -32,7 +32,25 @@ function shouldStayStill() {
 export default function PreviewVideo({ src, poster, label, className = "", active }: PreviewVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [shouldLoad, setShouldLoad] = useState(false);
+  const [near, setNear] = useState(false);
   const controlled = active !== undefined;
+
+  // Browsers fetch every poster up front, even for hidden players, so it is
+  // only attached once the player is displayed and close to the screen.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setNear(true);
+        observer.disconnect();
+      },
+      { rootMargin: "900px 0px" }
+    );
+    observer.observe(video);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!controlled) return;
@@ -79,13 +97,13 @@ export default function PreviewVideo({ src, poster, label, className = "", activ
     <video
       ref={videoRef}
       src={shouldLoad ? src : undefined}
-      poster={poster}
+      poster={near && poster ? `/_next/image?url=${encodeURIComponent(poster)}&w=1080&q=75` : undefined}
       aria-label={label}
       muted
       loop
       playsInline
       disablePictureInPicture
-      preload={shouldLoad ? "auto" : "none"}
+      preload={shouldLoad ? "metadata" : "none"}
       className={className}
     />
   );

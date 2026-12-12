@@ -16,10 +16,12 @@ function wrapAround(w: number, h: number, host: HTMLElement) {
   const s = stripeWidth();
   const portrait = host.querySelector<HTMLElement>(".portrait")!;
   const intro = host.querySelector<HTMLElement>(".intro")!;
-  const cx = w * (w < 768 ? 0.6 : 0.73);
+  // offsetLeft ignores the -50% translate, so this is the portrait's centre.
+  const cx = portrait.offsetLeft;
+  const captionOnTop = intro.offsetTop < portrait.offsetTop;
   const gap = s * 1.3;
-  // Wide screens put the caption under the front pass, so it clears the caption.
-  const front = w < 768 ? h - portrait.offsetHeight * 0.48 + gap : intro.offsetTop - s * 0.5 - 14;
+  // Except on phones, the caption sits under the front pass, which clears it.
+  const front = captionOnTop ? h - portrait.offsetHeight * 0.48 + gap : intro.offsetTop - s * 0.5 - 14;
   const behind = front - gap;
   const right = Math.min(w - s * 0.62, cx + portrait.offsetWidth * 0.56);
   const exit = gutterWidth() + s / 2;
@@ -45,9 +47,30 @@ function useStretch(ref: React.RefObject<HTMLDivElement | null>) {
     );
     const letters = rows.flat();
     let settled = false;
+    let pointer: { x: number; y: number } | null = null;
+
+    // One read and one write per frame, however fast the pointer moves.
+    const aim = () => {
+      if (!pointer) return;
+      const { x, y } = pointer;
+      pointer = null;
+      rows.forEach((row) => {
+        const pull = row.map(({ el }) => {
+          const box = el.getBoundingClientRect();
+          const dx = (x - box.left - box.width / 2) / (window.innerWidth * 0.13);
+          const dy = (y - box.top - box.height / 2) / (window.innerHeight * 0.4);
+          return Math.exp(-(dx * dx + dy * dy));
+        });
+        const mean = pull.reduce((sum, v) => sum + v, 0) / pull.length;
+        row.forEach((letter, i) => {
+          letter.goal = Math.min(125, Math.max(75, 100 + (pull[i] - mean) * 58));
+        });
+      });
+    };
 
     const tick = () => {
       if (settled) return;
+      aim();
       settled = true;
       for (const letter of letters) {
         const next = letter.now + (letter.goal - letter.now) * 0.11;
@@ -56,25 +79,14 @@ function useStretch(ref: React.RefObject<HTMLDivElement | null>) {
         letter.el.style.setProperty("--w", `${next.toFixed(2)}%`);
       }
     };
-    letters.forEach((letter) => letter.el.style.setProperty("--w", "75%"));
     const cancelWait = whenIntroDone(() => gsap.ticker.add(tick));
 
     const onMove = (event: PointerEvent) => {
-      rows.forEach((row) => {
-        const pull = row.map(({ el }) => {
-          const box = el.getBoundingClientRect();
-          const dx = (event.clientX - box.left - box.width / 2) / (window.innerWidth * 0.13);
-          const dy = (event.clientY - box.top - box.height / 2) / (window.innerHeight * 0.4);
-          return Math.exp(-(dx * dx + dy * dy));
-        });
-        const mean = pull.reduce((sum, v) => sum + v, 0) / pull.length;
-        row.forEach((letter, i) => {
-          letter.goal = Math.min(125, Math.max(75, 100 + (pull[i] - mean) * 58));
-        });
-      });
+      pointer = { x: event.clientX, y: event.clientY };
       settled = false;
     };
     const onLeave = () => {
+      pointer = null;
       letters.forEach((letter) => (letter.goal = 100));
       settled = false;
     };

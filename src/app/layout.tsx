@@ -12,7 +12,9 @@ import "./globals.css";
 // axis (75–125) does the expressive work, so no second typeface is needed.
 const anek = Anek_Malayalam({
   variable: "--font-anek",
-  subsets: ["latin", "malayalam"],
+  // Only Latin is preloaded. The Malayalam file still loads by itself as soon
+  // as a Malayalam word is on the page.
+  subsets: ["latin"],
   axes: ["wdth"],
   display: "swap",
 });

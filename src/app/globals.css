@@ -89,12 +89,18 @@ html.lenis, html.lenis body { height: auto; }
 .header nav a:hover, .header nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 0.35em; text-decoration-thickness: 3px; }
 .menu-btn { display: none; }
 .menu {
-  position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0;
-  background: var(--maroon); color: var(--white); padding: 0 var(--gutter) 2rem;
+  position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0;
+  background: none; color: var(--ink); overflow: hidden;
 }
+.menu::backdrop { background: none; }
 .menu[open] { display: flex; flex-direction: column; }
-.menu ul { margin-top: auto; }
-.menu li a { display: block; font-size: clamp(3rem, 17vw, 6rem); padding-block: 0.06em; }
+.menu-bar { flex: none; display: flex; align-items: center; justify-content: space-between; height: 4.25rem; padding-inline: var(--gutter); background: var(--white); overflow: hidden; }
+.menu ul { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+/* Each stripe overlaps the next by a hair so no page shows through the joins. */
+.menu li { flex: 1 1 0; min-height: 0; overflow: hidden; margin-bottom: -1px; will-change: transform; }
+.menu li a { display: flex; align-items: center; height: 100%; padding: 0 var(--gutter); }
+.menu li a:focus-visible { outline-offset: -8px; }
+.menu li strong { display: block; font-size: min(17vw, 11dvh); padding-top: 0.1em; white-space: nowrap; }
 @media (max-width: 47.9rem) {
   .header { height: 4.25rem; }
   .header nav { display: none; }
@@ -130,16 +136,16 @@ html[data-intro="play"] .preloader {
 
 /* ── Hero ─────────────────────────────────────────────────────────── */
 .hero { position: relative; height: 100svh; min-height: 38rem; max-height: 75rem; background: var(--sky); }
-.hero .name { position: absolute; z-index: 1; left: var(--gutter); top: 5.6rem; white-space: nowrap; user-select: none; --u: min(1vw, (max(100svh, 38rem) - 17.5rem - 2.3 * var(--stripe)) / 27); }
+.hero .name { position: absolute; z-index: 1; left: var(--gutter); top: 5.6rem; white-space: nowrap; user-select: none; --u: min(1vw, (clamp(38rem, 100svh, 75rem) - 17.5rem - 2.3 * var(--stripe)) / 27); }
 .hero .name span { display: block; width: max-content; }
-.hero .name span i { font-style: normal; font-stretch: var(--w, 100%); }
+.hero .name span i { font-style: normal; font-stretch: var(--w, 75%); }
 .hero .name .first { font-size: calc(var(--u) * 21.4); line-height: 0.74; margin-left: -0.045em; padding-top: 0.06em; }
 .hero .name .last { font-size: calc(var(--u) * 10.9); line-height: 0.9; margin-left: -0.02em; }
 .hero .portrait { position: absolute; z-index: 3; bottom: 0; left: 73%; height: min(93%, 72vw); aspect-ratio: 1792 / 2390; translate: -50% 0; }
-.hero .intro { position: absolute; z-index: 5; left: calc(var(--gutter) + var(--stripe) + 2.2rem); bottom: 1.5rem; max-width: max(27rem, 25vw); }
+.hero .intro { position: absolute; z-index: 5; left: calc(var(--gutter) + var(--stripe) + 2.2rem); bottom: 1.5rem; max-width: max(27rem, 29vw); }
 .hero .intro p { font-size: clamp(1.1rem, 1.5vw, 1.6rem); line-height: 1.25; font-weight: 500; }
 .hero .cta { display: flex; align-items: center; gap: 1.6rem; margin-top: 1.1rem; }
-@media (max-width: 47.9rem) {
+@media (max-width: 47.9rem) and (min-height: 30.01rem) {
   .hero { min-height: 41rem; }
   .hero .name { top: 5rem; --u: 1.36vw; }
   .hero .portrait { left: 60%; height: min(58%, calc(100% - 16.5rem - 41vw + 13%)); }
@@ -148,6 +154,27 @@ html[data-intro="play"] .preloader {
 }
 
 @media (min-width: 48rem) and (max-width: 63.9rem) { .hero .intro { max-width: 30vw; bottom: 1rem; } .hero .intro p { font-size: 1rem; } .hero .cta { flex-wrap: wrap; gap: 0.5rem 1.2rem; margin-top: 0.6rem; } }
+
+/* Tablets held upright: a bigger name and portrait close the gap between them. */
+@media (min-width: 48rem) and (orientation: portrait) {
+  .hero .name { --u: 1.36vw; }
+  .hero .portrait { left: 68%; height: min(66%, 88vw); }
+  .hero .intro { max-width: 29vw; }
+}
+
+/* Phones on their side: everything fits one short screen. */
+@media (max-height: 30rem) {
+  .hero { min-height: 20rem; }
+  .hero .name { top: 3.6rem; --u: calc((max(100svh, 20rem) - 12.2rem - 2.3 * var(--stripe)) / 27); }
+  .hero .portrait { left: 76%; height: 90%; }
+  .hero .intro { left: calc(var(--gutter) + var(--stripe) + 1.2rem); right: auto; top: auto; bottom: 0.6rem; max-width: 44vw; }
+  .hero .intro p { font-size: 0.95rem; }
+  .hero .cta { flex-wrap: nowrap; margin-top: 0.4rem; }
+  .hero .btn { min-height: 2.4rem; font-size: 1rem; }
+  .header { height: 3.4rem; }
+}
+
+@media (prefers-reduced-motion: reduce) { .hero .name span i { font-stretch: 100%; } }
 
 /* ── About ────────────────────────────────────────────────────────── */
 .about { position: relative; background: var(--white); padding-block: var(--section) calc(var(--section) * 1.5); }
@@ -214,6 +241,9 @@ html[data-intro="play"] .preloader {
 @media (min-width: 60rem) { .readout { grid-template-columns: 1fr 1fr; } }
 
 @media (min-width: 40rem) { .tool-words { font-size: clamp(0.9rem, 1.6vw, 2rem); } }
+
+/* Comfortable to tap, even the smallest words. */
+@media (pointer: coarse) { .tool-words button { min-height: 2.5rem; } }
 
 /* ── Contact / footer ─────────────────────────────────────────────── */
 .end { position: relative; background: var(--sky); padding-top: var(--section); overflow: clip; }

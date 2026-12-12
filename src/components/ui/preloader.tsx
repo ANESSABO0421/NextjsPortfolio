@@ -63,6 +63,13 @@ export default function Preloader() {
 
     const leave = () => {
       if (!alive) return;
+      // Grow with a transform, not height, so the browser never re-lays out.
+      const band = q(".band")[0] as HTMLElement;
+      const height = root.clientHeight;
+      const fill = {
+        y: height / 2 - (band.offsetTop + band.offsetHeight / 2),
+        scaleY: (height / band.offsetHeight) * 1.02,
+      };
       gsap
         .timeline({
           onComplete: () => {
@@ -71,7 +78,7 @@ export default function Preloader() {
         })
         .to(q(".band"), { xPercent: 0, duration: 0.35, ease: "power2.out" })
         .to(q(".board"), { yPercent: -60, opacity: 0, duration: 0.4, ease: "power3.in" }, "<")
-        .to(q(".band"), { top: 0, height: "100%", duration: 0.7, ease: "expo.inOut" }, "<0.2")
+        .to(q(".band"), { ...fill, duration: 0.7, ease: "expo.inOut" }, "<0.2")
         .set(root, { backgroundColor: "transparent" })
         .add(() => {
           getLenis()?.start();
