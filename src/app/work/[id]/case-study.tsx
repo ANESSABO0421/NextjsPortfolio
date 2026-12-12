@@ -77,23 +77,6 @@ export default function CaseStudy({ project }: { project: ProjectDetail }) {
         }
       );
 
-      gsap.fromTo(
-        "[data-laptop-lid]",
-        { rotateX: -100, transformPerspective: 1600, transformOrigin: "50% 100%" },
-        {
-          rotateX: 0,
-          ease: "none",
-          scrollTrigger: {
-            trigger: "[data-stage]",
-            start: "top top",
-            end: "+=90%",
-            scrub: 0.5,
-            pin: true,
-            anticipatePin: 1,
-          },
-        }
-      );
-
       gsap.utils.toArray<HTMLElement>("[data-reveal]", root).forEach((el) => {
         gsap.fromTo(
           el,
