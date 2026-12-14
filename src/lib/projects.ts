@@ -476,6 +476,7 @@ const projects: ProjectEntry[] = [
     category: "Socket.io / Real-Time Platform",
     tagline: "An NSS unit's control room — live group chat, payments and certificates from one codebase.",
     summary: "Runs an NSS unit. Group chat, payments and certificates, with a dashboard for each role.",
+    video: "/video/Synapsis-Film.mp4",
     accent: "#c9fd34",
     device: "laptop",
     role: "Full Stack Development & Real-Time Systems",
