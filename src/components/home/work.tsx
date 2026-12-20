@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import PreviewVideo from "@/components/ui/preview-video";
 import { useRef, useState } from "react";
 import { gsap, ScrollTrigger, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { allProjects } from "@/lib/projects";
@@ -137,10 +138,11 @@ export default function Work() {
                     ]
                   </p>
                   <div className="w-mimg">
-                    {src ? (
+                    {/* The film when there is one (it loads and plays only while on screen), else the screenshot. */}
+                    {p.video ? (
+                      <PreviewVideo src={p.video} poster={src} label={`${p.listTitle} film`} />
+                    ) : src ? (
                       <Image src={src} alt={`${p.listTitle} screenshot`} fill sizes="92vw" />
-                    ) : p.video ? (
-                      <video src={p.video} muted playsInline loop autoPlay preload="metadata" />
                     ) : null}
                   </div>
                   <TransitionLink href={`/work/${p.id}`} label={p.listTitle} className="w-open mono">
