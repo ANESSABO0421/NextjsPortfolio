@@ -121,7 +121,7 @@ html[data-intro="play"] .preloader.pl { background: none; perspective: 1200px; }
 .hx-name .ln { display: block; overflow: hidden; padding-bottom: 0.04em; }
 .hx-name .ln > span { display: inline-block; }
 .hx-k { font-size: 0.8rem; letter-spacing: 0.08em; text-transform: none; font-weight: 400; color: var(--ac); margin-bottom: 1rem; }
-@media (max-width: 47.9rem) { .hx-name { top: auto; bottom: 17.5rem; translate: none; font-size: calc((100vw - 2 * var(--gutter)) / 10 / 1.16); } }
+
 .hx-foot { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 2.2rem; display: grid; gap: 1.6rem; align-items: end; }
 .hx-line { font-family: var(--font-display), sans-serif; font-weight: 600; font-size: clamp(1.3rem, 2vw, 2.1rem); line-height: 1.12; letter-spacing: -0.025em; max-width: 30ch; }
 .hx-meta { text-transform: none; letter-spacing: 0; display: grid; gap: 0.15rem; justify-self: end; font-size: 0.8rem; line-height: 1.5; padding: 1rem 1.2rem; background: rgba(29, 32, 33, 0.72); border: 1px solid var(--ln); border-radius: 0.4rem; backdrop-filter: blur(6px); }
@@ -197,7 +197,7 @@ html[data-intro="play"] .preloader.pl { background: none; perspective: 1200px; }
 /* ── Toolkit ──────────────────────────────────────────────────────── */
 .t-sec { min-height: 100vh; }
 @media (min-width: 64rem) { .t-col { width: 52%; } }
-@media (max-width: 47.9rem) { .t-sec { padding-top: 46vh; } }
+@media (max-width: 63.9rem) { .t-sec { padding-top: 46vh; } }
 /* ── Contact / footer ─────────────────────────────────────────────── */
 .o-sec { position: relative; }
 .o-stage { min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 var(--gutter) clamp(2.4rem, 5vh, 4rem); }
@@ -457,3 +457,27 @@ button.ed-code { flex: 1; text-align: left; font: inherit; background: none; bor
 .j-brief li::before { content: "+ "; color: var(--ac); font-family: var(--font-mono), monospace; }
 .j-init { margin-top: 0.8rem; padding-left: 2rem; color: var(--tx); }
 .j-root .j-dot { border-color: var(--am); }
+
+/* Phones and tablets: name, intro and shell block stack in normal flow under the portrait. */
+@media (max-width: 63.9rem) {
+  .hx.hx { height: auto; min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end; gap: 1.6rem; padding: 52svh var(--gutter) 2rem; }
+  .hx .hx-name { position: static; translate: none; font-size: min(9vw, calc((100vw - 2 * var(--gutter)) / 10 / 1.16)); }
+  .hx .hx-foot { position: static; }
+  .hx .hx-meta { justify-self: start; }
+}
+/* Code wraps instead of running off the edge; wrapped lines indent under the text. */
+.ed .ed-code { white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 1.2em; text-indent: -1.2em; }
+@media (max-width: 47.9rem) {
+  .ed-no { width: 2.2rem; padding-right: 0.7rem; }
+  .ed-body { font-size: 0.74rem; }
+}
+
+/* Case study, narrow screens: labels sit above their section instead of pinning over it,
+   and the git-log rows give the 7-character hash enough room. */
+@media (max-width: 63.9rem) {
+  .cs-label { position: static; }
+}
+@media (max-width: 47.9rem) {
+  .cs-row { grid-template-columns: 4.8rem 1fr; }
+  .cs-mod summary { grid-template-columns: 1.4rem 1fr auto; }
+}

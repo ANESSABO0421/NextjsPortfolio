@@ -299,10 +299,12 @@ export function createField(o: FieldOptions): Field {
         weights.push(total);
       }
     }
-    const h = o.small ? H * 0.5 : H * 0.94;
+    // Below 1024px the hero text stacks underneath, so the portrait sits centred in the top half.
+    const narrow = W < 1024;
+    const h = narrow ? Math.min(H * 0.44, W * 0.95) : H * 0.94;
     const scale = h / G;
-    const cx = o.small ? 0 : W * 0.24;
-    const cy = o.small ? H * 0.16 : -H * 0.03;
+    const cx = narrow ? 0 : W * 0.24;
+    const cy = narrow ? H * 0.2 : -H * 0.03;
     const s = base({ intensity: 1, breathe: 0.6 });
     const pick = (r: number) => {
       let lo = 0;
@@ -485,7 +487,7 @@ export function createField(o: FieldOptions): Field {
         return gitGraph();
       case "code":
         return base({
-          pos: text(["</>"], o.monoFont, 500, small ? W * 0.7 : W * 0.32, H * (small ? 0.28 : 0.42), small ? 0 : W * 0.24, small ? H * 0.22 : 0),
+          pos: text(["</>"], o.monoFont, 500, W < 1024 ? W * 0.6 : W * 0.32, H * (W < 1024 ? 0.24 : 0.42), W < 1024 ? 0 : W * 0.24, W < 1024 ? H * 0.24 : 0),
           intensity: 0.75,
         });
       case "hello":
@@ -494,8 +496,10 @@ export function createField(o: FieldOptions): Field {
     if (key.startsWith("logo:")) {
       const l = o.logos[key.slice(5)];
       if (!l) return null;
-      const size = small ? Math.min(W * 0.6, H * 0.3) : Math.min(W * 0.3, H * 0.56);
-      return logo(l.path, l.color, size, small ? 0 : W * 0.24, small ? H * 0.22 : 0);
+      // Below 1024px the editor is full width, so the logo floats in the space above it.
+      const narrow = W < 1024;
+      const size = narrow ? Math.min(W * 0.5, H * 0.26) : Math.min(W * 0.3, H * 0.56);
+      return logo(l.path, l.color, size, narrow ? 0 : W * 0.24, narrow ? H * 0.24 : 0);
     }
     if (key.startsWith("project:")) {
       const id = key.slice(8);
