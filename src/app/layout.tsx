@@ -1,23 +1,21 @@
 import type { Metadata, Viewport } from "next";
-import { Anek_Malayalam } from "next/font/google";
+import { Inter, Instrument_Serif, JetBrains_Mono, Syne } from "next/font/google";
 import SmoothScrollProvider from "@/components/providers/smooth-scroll-provider";
 import TransitionProvider from "@/components/providers/transition-provider";
 import Preloader from "@/components/ui/preloader";
 import Header from "@/components/layout/header";
+import Cursor from "@/components/ui/cursor";
 import { elements } from "@/lib/skills";
 import { site } from "@/lib/site";
 import "./globals.css";
+import "./home.css";
 
-// One family for the whole site, drawn for both Malayalam and Latin. Its width
-// axis (75–125) does the expressive work, so no second typeface is needed.
-const anek = Anek_Malayalam({
-  variable: "--font-anek",
-  // Only Latin is preloaded. The Malayalam file still loads by itself as soon
-  // as a Malayalam word is on the page.
-  subsets: ["latin"],
-  axes: ["wdth"],
-  display: "swap",
-});
+// Syne carries the display type; Inter the reading text; an italic serif
+// and a mono do the accents.
+const display = Syne({ variable: "--font-display", subsets: ["latin"], weight: ["500", "600", "700", "800"], display: "swap" });
+const body = Inter({ variable: "--font-body", subsets: ["latin"], display: "swap" });
+const serif = Instrument_Serif({ variable: "--font-serif", subsets: ["latin"], weight: "400", style: ["normal", "italic"], display: "swap" });
+const mono = JetBrains_Mono({ variable: "--font-mono", subsets: ["latin"], weight: ["400", "500"], display: "swap" });
 
 const title = "Anees Aboobacker — Full Stack MERN Developer";
 const description =
@@ -81,8 +79,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#a6d4ef",
-  colorScheme: "light",
+  themeColor: "#1d2021",
+  colorScheme: "dark",
 };
 
 const personJsonLd = {
@@ -114,7 +112,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={anek.variable} suppressHydrationWarning
+      className={`${display.variable} ${body.variable} ${serif.variable} ${mono.variable}`} suppressHydrationWarning
     >
       <body>
         <script dangerouslySetInnerHTML={{ __html: introScript }} />
@@ -135,6 +133,7 @@ export default function RootLayout({
             <Header />
             {children}
             <Preloader />
+            <Cursor />
           </TransitionProvider>
         </SmoothScrollProvider>
       </body>

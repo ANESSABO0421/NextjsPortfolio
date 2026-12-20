@@ -156,7 +156,7 @@ const projects: ProjectEntry[] = [
     tagline: "One platform replacing an academy group's legacy software — HR, admissions, payroll and attendance.",
     summary: "Replaced an academy group’s legacy software. Admissions, payroll, attendance, leave and studio bookings across three regional offices.",
     poster: "/posters/obsera.jpg",
-    video: "/video/Obsera.mp4",
+    video: "/video/obsera-ad-film.mp4",
     accent: "#e2338f",
     device: "laptop",
     role: "Full Stack Architecture & Systems Engineering",

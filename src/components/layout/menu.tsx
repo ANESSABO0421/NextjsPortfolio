@@ -10,11 +10,11 @@ import TransitionLink from "@/components/ui/transition-link";
 
 // One livery colour per link.
 const paint = [
-  { background: "var(--maroon)", color: "var(--white)" },
-  { background: "var(--sky)", color: "var(--ink)" },
+  { background: "#1d2021", color: "var(--white)" },
+  { background: "#232526", color: "var(--white)" },
+  { background: "#282828", color: "var(--white)" },
+  { background: "#32302f", color: "var(--white)" },
   { background: "var(--yellow)", color: "var(--ink)" },
-  { background: "var(--green)", color: "var(--white)" },
-  { background: "var(--ink)", color: "var(--white)" },
 ];
 
 /**
@@ -170,7 +170,9 @@ export default function Menu() {
                   go(i, item.href, item.label);
                 }}
               >
+                <span className="menu-no mono">{String(i + 1).padStart(2, "0")}</span>
                 <strong className="display">{item.label}</strong>
+                <span className="menu-arrow" aria-hidden>→</span>
               </TransitionLink>
             </li>
           ))}
