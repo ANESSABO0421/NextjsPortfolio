@@ -1,112 +1,114 @@
 "use client";
 
-import { useRef } from "react";
-import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
-import { site } from "@/lib/site";
-import { allProjects } from "@/lib/projects";
+import Image from "next/image";
+import { Fragment, useEffect, useRef } from "react";
 import { roles } from "@/lib/experience";
-import { useShape } from "@/components/home/use-shape";
+import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
+import { allProjects } from "@/lib/projects";
+import { site } from "@/lib/site";
+import { useInView } from "@/lib/use-in-view";
+import css from "./about.module.css";
 
-// *Starred* words are set in the italic serif.
-const statement =
-  "Hey, I'm Anees. Full-stack dev from Kerala. Most of what I build replaces spreadsheets, paper forms and WhatsApp groups: admissions, payroll, attendance, leave. I write the *schema,* the API and the UI, and I stick around when it breaks in *production.*";
-
-const stats = [
-  { value: allProjects.length, suffix: "", label: "projects shipped" },
-  { value: roles.length, suffix: "", label: "roles at companies & studios" },
-  { value: 6000, suffix: "+", label: "refactor lines of legacy React" },
-  { value: 6, suffix: "", label: "dashboards role-based, in prod" },
+/** What he says, with a picture dropped in after some of the words. */
+const saying: (string | { film: string } | "face")[] = [
+  "I’m a full-stack developer",
+  "face",
+  "from Kerala. I design, build and run whole products,",
+  { film: "obsera" },
+  "from the database to the last button,",
+  { film: "spendova" },
+  "and I stick around when they break in production.",
 ];
 
-function words() {
-  let italic = false;
-  return statement.split(" ").map((raw, i) => {
-    if (raw.startsWith("*")) italic = true;
-    const node = (
-      <span key={i} className={`aw${italic ? " serif" : ""}`}>
-        {raw.replace(/\*/g, "")}{" "}
-      </span>
-    );
-    if (raw.replace(/[.,:]$/, "").endsWith("*")) italic = false;
-    return node;
-  });
+const figures = [
+  { value: allProjects.length, suffix: "", label: "products designed, built and shipped" },
+  { value: roles.length, suffix: "", label: "teams, including my own studio, SkiaFlow" },
+  { value: 6000, suffix: "+", label: "lines of old React taken apart and rebuilt" },
+  { value: 15, suffix: "+", label: "production bugs found and fixed" },
+];
+
+/** One film out of the hero's 3 × 3 video, which the browser already has. */
+function Tile({ id }: { id: string }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const index = allProjects.findIndex((project) => project.id === id);
+  const near = useInView(video, "20% 0px");
+  useEffect(() => {
+    const v = video.current;
+    if (!v || prefersReducedMotion()) return;
+    if (near) void v.play().catch(() => undefined);
+    else v.pause();
+  }, [near]);
+  return <video ref={video} src={near ? "/film/orbit.mp4" : undefined} poster="/film/orbit.webp" muted loop playsInline preload="none" style={{ left: `${(index % 3) * -100}%`, top: `calc(50% - ${(Math.floor(index / 3) * 2 + 1) * 0.5} * var(--tile))` }} />;
 }
 
 export default function About() {
-  const ref = useRef<HTMLElement>(null);
-  useShape(ref, "galaxy");
+  const root = useRef<HTMLElement>(null);
 
   useGSAP(
     () => {
       if (prefersReducedMotion()) return;
-      const q = gsap.utils.selector(ref);
-      gsap.fromTo(
-        q(".aw"),
-        { opacity: 0.12 },
-        { opacity: 1, stagger: 0.08, ease: "none", scrollTrigger: { trigger: q(".a-say")[0], start: "top 75%", end: "bottom 45%", scrub: true } },
-      );
-      q(".a-stat strong").forEach((el) => {
-        const node = el as HTMLElement;
-        const target = Number(node.dataset.value);
-        const tally = { v: 0 };
+      const say = root.current!.querySelector("[data-say]")!;
+      const timeline = gsap.timeline({ scrollTrigger: { trigger: say, start: "top 78%", end: "bottom 46%", scrub: true } });
+      // Word by word as you read down; the pictures open like an eye.
+      say.querySelectorAll<HTMLElement>("[data-word], [data-pill]").forEach((part, i) => {
+        if (part.dataset.pill !== undefined) timeline.fromTo(part, { width: 0, marginInline: 0 }, { width: "1.75em", marginInline: "0.06em", duration: 3, ease: "power2.out" }, i);
+        else timeline.fromTo(part, { opacity: 0.5 }, { opacity: 1, duration: 1.6, ease: "none" }, i);
+      });
+      gsap.utils.toArray<HTMLElement>("[data-count]").forEach((node) => {
+        const tally = { value: 0 };
+        const target = Number(node.dataset.count);
         gsap.to(tally, {
-          v: target,
-          duration: 2,
+          value: target,
+          duration: 1.5,
           ease: "power3.out",
           onUpdate: () => {
-            node.textContent = Math.round(tally.v).toLocaleString("en-US");
+            node.textContent = Math.round(tally.value).toLocaleString("en-IN");
           },
           scrollTrigger: { trigger: node, start: "top 88%", once: true },
         });
       });
     },
-    { scope: ref },
+    { scope: root },
   );
 
   return (
-    <section ref={ref} id="about" className="sec a-sec">
-      <p className="label mono">{"// 01 about"}</p>
-      <p className="a-cmd mono"><b>$</b> cat about.md</p>
-      <p className="a-say">{words()}</p>
-      <div className="ed a-term">
-        <div className="ed-bar mono">
-          <span className="ed-dots" aria-hidden><i /><i /><i /></span>
-          <span className="ed-tab">zsh</span>
-          <span className="ed-path dim">~/anees</span>
-        </div>
-        <div className="a-fetch mono">
-          <p className="a-prompt"><b>$</b> neofetch --short</p>
-          <div className="a-fetch-grid">
-            <pre className="a-logo" aria-hidden>{`   ___
-  /   \\
- | </> |
-  \\___/
-   | |
-  /___\\`}</pre>
-            <dl className="a-stats">
-              <div className="a-row"><dt>user</dt><dd>anees@kerala</dd></div>
-              <div className="a-row"><dt>role</dt><dd>full-stack · MERN</dd></div>
-              {stats.map((stat) => (
-                <div key={stat.label} className="a-row a-stat">
-                  <dt>{stat.label.split(" ")[0]}</dt>
-                  <dd>
-                    <strong data-value={stat.value}>{stat.value.toLocaleString("en-US")}</strong>
-                    {stat.suffix && <span className="acc">{stat.suffix}</span>}{" "}
-                    <span className="dim">{stat.label.split(" ").slice(1).join(" ")}</span>
-                  </dd>
-                </div>
-              ))}
-            </dl>
+    <section ref={root} id="about" className={css.section} aria-label="About">
+      <p className={`${css.say} shout`} data-say>
+        {saying.map((part, i) => {
+          if (part === "face")
+            return (
+              <Fragment key={i}>
+                <span className={`${css.pill} ${css.face}`} data-pill aria-hidden>
+                  <Image src={site.portraitCasual} alt="" width={480} height={640} sizes="12vw" style={{ objectPosition: "44% 22%", scale: "2.1", transformOrigin: "46% 24%" }} />
+                </span>{" "}
+              </Fragment>
+            );
+          if (typeof part === "object")
+            return (
+              <Fragment key={i}>
+                <span className={css.pill} data-pill aria-hidden>
+                  <Tile id={part.film} />
+                </span>{" "}
+              </Fragment>
+            );
+          return part.split(" ").map((word, w) => (
+            <Fragment key={`${i}-${w}`}>
+              <span data-word>{word}</span>{" "}
+            </Fragment>
+          ));
+        })}
+      </p>
+      <dl className={css.figures}>
+        {figures.map((figure) => (
+          <div key={figure.label}>
+            <dt>{figure.label}</dt>
+            <dd className="shout">
+              <span data-count={figure.value}>{figure.value.toLocaleString("en-IN")}</span>
+              {figure.suffix}
+            </dd>
           </div>
-          <p className="a-prompt"><b>$</b> ls ~/links</p>
-          <div className="a-links">
-            <a href={site.resume} download={site.resumeFileName} data-cursor="Get">resume.pdf</a>
-            <a href={site.socials.linkedin} target="_blank" rel="noopener noreferrer">linkedin↗</a>
-            <a href={site.socials.github} target="_blank" rel="noopener noreferrer">github↗</a>
-            <span className="pl-caret" aria-hidden>▍</span>
-          </div>
-        </div>
-      </div>
+        ))}
+      </dl>
     </section>
   );
 }

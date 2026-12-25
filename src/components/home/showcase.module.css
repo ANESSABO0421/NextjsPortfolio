@@ -1,0 +1,56 @@
+.section { position: relative; z-index: 1; background: var(--white); }
+.intro { display: grid; gap: 0.8rem; padding: clamp(4rem, 14svh, 9rem) var(--gutter) clamp(4rem, 14svh, 9rem); }
+
+/* One pinned screen. The scroll track behind it is where the time comes from. */
+.track { position: relative; height: calc(var(--count) * 165svh); }
+.stage { position: sticky; top: 0; height: 100svh; min-height: 30rem; overflow: clip; background: var(--ink); }
+.layer { position: absolute; inset: 0; visibility: hidden; background: var(--stock); }
+.layer:first-child { visibility: visible; }
+
+/* ── The name, as large as the screen allows ──────────────────────── */
+.title { --size: min(calc((100vw - 2 * var(--gutter)) / var(--fit)), calc(80svh / var(--rows) / 0.9)); position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--ink); font-size: var(--size); line-height: 0.9; perspective: 1500px; will-change: transform; }
+.line { display: flex; white-space: pre; }
+.half { display: block; will-change: transform; }
+.half:first-child { transform-origin: 0 50%; }
+.half:last-child { transform-origin: 100% 50%; }
+
+/* ── Its film, coming through the middle ──────────────────────────── */
+.film { position: absolute; inset: 0; overflow: clip; background: var(--ink); transform: scale(0); will-change: transform; }
+.film a { position: absolute; inset: 0; z-index: 1; }
+.badge { position: absolute; left: 0; top: 0; z-index: 2; display: grid; place-items: center; width: 7rem; height: 7rem; margin: -3.5rem 0 0 -3.5rem; border-radius: 50%; background: var(--stock); color: var(--ink); font-weight: 700; pointer-events: none; scale: 0; transition: scale 0.35s var(--ease-lay); }
+@media (hover: hover) and (pointer: fine) { .film:hover .badge { scale: 1; } }
+
+.card { position: absolute; z-index: 2; left: var(--gutter); bottom: clamp(1rem, 3.4svh, 2.4rem); display: grid; justify-items: start; gap: 0.85rem; width: min(27rem, 34vw); padding: 1.5rem 1.6rem 1.6rem; border-radius: 1.6rem; background: var(--white); will-change: transform; }
+.card strong { font-size: 1.7rem; line-height: 1; }
+.card p { line-height: 1.36; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.7rem 1.3rem; margin-top: 0.3rem; }
+
+/* ── Seven dots, one per product ──────────────────────────────────── */
+.index { position: absolute; z-index: 20; right: var(--gutter); bottom: clamp(1rem, 3.4svh, 2.4rem); display: flex; padding: 0.3rem; border-radius: 99rem; background: var(--white); }
+.index button { display: grid; place-items: center; width: 2.1rem; height: 2.4rem; }
+.index i { width: 0.95rem; height: 0.95rem; border-radius: 99rem; background: var(--dot); transition: width 0.4s var(--ease-lay), background-color 0.3s; }
+.index button[aria-current="true"] { width: 3.4rem; }
+.index button[aria-current="true"] i { width: 2.6rem; background: var(--ink); }
+.index button:hover i { box-shadow: 0 0 0 2px var(--ink); }
+.index button:focus-visible { outline-offset: -2px; border-radius: 99rem; }
+
+/* Upright screens: the film is as wide as the page, with its card below. */
+@media (max-aspect-ratio: 11/10) {
+  .film, .title { inset: 19svh 0 auto; height: 64vw; }
+  .card { left: var(--gutter); right: var(--gutter); bottom: calc(clamp(1rem, 3.4svh, 2.4rem) + 3.9rem); width: auto; max-width: 34rem; margin-inline: auto; }
+  .index { right: 50%; translate: 50% 0; }
+}
+@media (max-aspect-ratio: 11/10) and (max-height: 44rem) { .film, .title { inset-block-start: 12svh; } .card { gap: 0.6rem; padding: 1.1rem 1.2rem; } }
+/* Phones on their side. */
+@media (max-height: 30rem) and (min-aspect-ratio: 11/10) { .stage { min-height: 20rem; } .card p { display: none; } }
+
+/* Without motion, or without scripts, it is simply a list. */
+@media (prefers-reduced-motion: reduce), (scripting: none) {
+  .track { height: auto; }
+  .stage { position: static; height: auto; overflow: visible; background: none; }
+  .layer { position: relative; inset: auto; visibility: visible; display: grid; gap: 1.6rem; padding: clamp(3rem, 9svh, 6rem) var(--gutter); }
+  .title { position: relative; inset: auto; height: auto; align-items: flex-start; font-size: min(var(--size), 15vw); }
+  .film { position: relative; inset: auto; height: auto; aspect-ratio: 16 / 9; border-radius: var(--screen); transform: none; }
+  .card { position: relative; inset: auto; width: min(100%, 34rem); margin: 0; }
+  .index { display: none; }
+}

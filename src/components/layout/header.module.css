@@ -1,0 +1,41 @@
+.bar {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--bar);
+  padding-inline: var(--gutter);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--ink);
+  transition: translate 0.5s var(--ease-lay), background-color 0.3s;
+}
+/* Down the page it is a white strip that slides in when you head back up. */
+.bar[data-place="page"] { background: var(--white); }
+.bar[data-hidden="true"]:not(:focus-within) { translate: 0 -101%; transition-timing-function: var(--ease-turn); }
+
+.name { font-weight: 700; padding-block: 0.7rem; }
+.nav { display: flex; gap: clamp(1.4rem, 2.6vw, 2.8rem); }
+.nav a, .open { padding-block: 0.7rem; text-underline-offset: 0.35em; text-decoration-thickness: 2px; }
+.nav a:hover, .nav a[aria-current="page"], .name:hover { text-decoration: underline; text-underline-offset: 0.35em; text-decoration-thickness: 2px; }
+.open { display: none; }
+@media (max-width: 40rem) {
+  .nav { display: none; }
+  .open { display: block; }
+}
+
+/* ── Small screens: four coloured cards, one per destination ─────── */
+.menu { position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; background: none; color: var(--ink); overflow: hidden; }
+.menu::backdrop { background: rgb(25 13 85 / 0.55); }
+.menu[open] { display: flex; flex-direction: column; }
+.top { display: flex; align-items: center; justify-content: space-between; flex: none; height: var(--bar); padding-inline: var(--gutter); background: var(--white); font-size: 1.0625rem; font-weight: 600; }
+.top button { padding-block: 0.7rem; }
+.cards { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.cards li { flex: 1; min-height: 0; margin-top: -1px; }
+.cards a { display: flex; align-items: flex-end; height: 100%; padding: 0 var(--gutter) 0.8rem; font-size: min(12.6vw, 11dvh); }
+.cards li:nth-child(1) { background: var(--pink); }
+.cards li:nth-child(2) { background: var(--canary); }
+.cards li:nth-child(3) { background: var(--mint); }
+.cards li:nth-child(4) { background: var(--sky); }

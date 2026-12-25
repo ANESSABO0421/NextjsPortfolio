@@ -1,0 +1,99 @@
+/* The section is taller than the screen: the extra height is the scroll that
+   takes the front screen from the ring to full size. */
+.hero { --ground: #ffb52e; position: relative; height: 250svh; background: var(--ground); transition: background-color 0.9s var(--ease-turn); }
+.hero[data-plain="true"] { height: auto; }
+.stage { position: sticky; top: 0; height: 100svh; min-height: 35rem; overflow: clip; isolation: isolate; background: var(--ground); transition: background-color 0.9s var(--ease-turn); touch-action: pan-y; cursor: grab; user-select: none; }
+.stage[data-dragging="true"] { cursor: grabbing; }
+.stage[data-over="front"] { cursor: pointer; }
+
+/* Everything hangs from three lines: his hair, his arms (0.56 of the way down
+   the picture) and the axis he stands on. The ring reads its place from him. */
+.stage {
+  --h: max(100svh, 35rem);
+  --hair: calc(var(--h) * 0.045);
+  --tall: calc(var(--h) * 0.965);
+  --gap: calc(var(--tall) * 0.228);
+  /* "Anees" is 3.518 ems wide, and the join of "An" and "ees" is 0.247 left of its middle. */
+  --size: min(calc((100vw - 1.5rem - var(--gap)) / 3.518), calc(var(--h) * 0.38));
+  --axis: calc(50% - var(--size) * 0.247);
+}
+
+/* His name, as wide as the page, with a place in it for him. */
+.name { position: absolute; inset: calc(var(--bar) + 0.7svh) 0 auto; display: flex; justify-content: center; gap: var(--gap); font-size: var(--size); line-height: 0.8; letter-spacing: -0.055em; white-space: nowrap; }
+.half { display: block; margin-inline: -0.06em; padding: 0.06em 0.06em 0.1em; overflow: clip; }
+.half span { display: inline-block; }
+.person { position: absolute; top: calc(var(--hair) - var(--tall) * 0.004); left: calc(var(--axis) - var(--tall) * 0.4327 * 0.47); width: auto; height: var(--tall); max-width: none; pointer-events: none; }
+
+/* The entrance is plain CSS, so it starts with the first paint: his name lands
+   whole, then he comes up through it and the letters make way. */
+.name [data-letter] { animation: rise 1.1s var(--ease-lay) calc(var(--i) * 50ms) backwards; }
+.half { --side: 1; animation: part 1.25s var(--ease-lay) 0.5s backwards; }
+.half + .half { --side: -1; }
+.person { animation: step-up 1.35s var(--ease-lay) 0.42s backwards; }
+.stage [data-side] { animation: appear 0.8s var(--ease-lay) 1s backwards; }
+@keyframes rise { from { transform: translateY(120%); } }
+@keyframes part { from { transform: translateX(calc(var(--gap) * 0.5 * var(--side))); } }
+@keyframes step-up { from { transform: translateY(62svh); } }
+@keyframes step-in { from { transform: translateY(9svh); } }
+@keyframes appear { from { opacity: 0; transform: translateY(1.6rem); } }
+
+.ring { position: absolute; inset: 0; }
+.ring canvas { display: block; width: 100%; height: 100%; }
+
+/* Who he is goes under his name in the header, what to do bottom left, what is
+   showing bottom right. */
+.base { position: absolute; z-index: 2; inset: 0; pointer-events: none; }
+.base a, .base button { pointer-events: auto; }
+.role { position: absolute; left: var(--gutter); top: calc(var(--bar) - 0.75rem); font-size: 1.0625rem; font-weight: 500; line-height: 1.2; }
+.actions, .showing { position: absolute; bottom: clamp(1.3rem, 4svh, 2.6rem); }
+.actions { left: var(--gutter); display: flex; align-items: center; gap: 1.3rem; }
+.showing { right: var(--gutter); display: grid; justify-items: end; gap: 1rem; text-align: right; }
+.title { display: grid; gap: 0.35rem; justify-items: end; max-width: 13.5rem; line-height: 1.25; }
+.kind { text-wrap: balance; }
+.title :global(.shout) { font-size: clamp(1.4rem, 1.95vw, 2.4rem); line-height: 1; }
+.title:hover span:last-child { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.25em; }
+.steps { display: flex; gap: 0.5rem; }
+.step { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--ink); transition: background-color 0.2s, color 0.2s; }
+.step:hover { background: var(--ink); color: var(--white); }
+.step svg { width: 1.15rem; height: 1.15rem; }
+
+/* What is left at the end: the film, full size, and its name. */
+.closeup { position: absolute; z-index: 3; left: var(--gutter); bottom: clamp(1.4rem, 5svh, 3.2rem); visibility: hidden; opacity: 0; }
+
+/* Upright screens: his name across the top, whole, and his hair just over it. */
+@media (max-aspect-ratio: 11/10) {
+  .stage {
+    --strip: 11.2rem;
+    --size: min(27vw, 24svh);
+    --gap: 0px;
+    --axis: 50%;
+    --hair: calc(var(--bar) + 0.4rem + var(--size) * 0.56);
+    /* The front screen fills what is left between his arms and the words. */
+    --front: min(48vw, 25.8svh);
+    --tall: calc((var(--h) - var(--strip) - 0.9rem - var(--front) - var(--hair)) / 0.557);
+  }
+  .name { top: calc(var(--bar) + 0.4rem); }
+  /* Nothing has to part for him here, so he is there from the first paint. */
+  .person { animation: step-in 1.15s var(--ease-lay) backwards; }
+  /* The words get a strip of their own, so they never sit on a film. */
+  .base { inset: auto 0 0; display: grid; align-content: center; gap: 0.6rem; height: var(--strip); padding: 0 var(--gutter) 0.2rem; border-top: 2px solid var(--ink); background: var(--ground); transition: background-color 0.9s var(--ease-turn); }
+  .role, .actions, .showing { position: static; }
+  .showing { order: -1; grid-template-columns: 1fr auto; align-items: center; justify-items: start; text-align: left; }
+  .title { justify-items: start; max-width: none; gap: 0.2rem; line-height: 1.2; }
+  .title :global(.shout) { font-size: min(5.2vw, 2.2rem); }
+  .step { width: 2.875rem; height: 2.875rem; }
+  .role { font-size: 1.1rem; font-weight: 600; }
+}
+/* Phones, and phones with the browser's bars showing. */
+@media (max-aspect-ratio: 11/10) and (max-width: 34rem) { .kind { display: none; } }
+@media (max-aspect-ratio: 11/10) and (max-height: 45rem) { .stage { --strip: 6.9rem; } .actions { display: none; } .base { gap: 0.35rem; } }
+/* Phones on their side. */
+@media (max-height: 34rem) and (min-aspect-ratio: 11/10) {
+  .stage { --h: max(100svh, 20rem); min-height: 20rem; }
+  .kind { display: none; }
+  .step { width: 2.75rem; height: 2.75rem; }
+}
+
+/* Nothing plays, so there is nothing to pause. */
+.hero[data-plain="true"] .step:first-child { display: none; }
+@media (prefers-reduced-motion: reduce) { .hero { height: auto; } .stage { position: relative; } .step:first-child { display: none; } }

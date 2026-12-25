@@ -1,0 +1,38 @@
+.contact { position: relative; z-index: 1; display: grid; grid-template-rows: 1fr auto auto; min-height: calc(100svh - 3.7rem); padding: 1.9rem var(--gutter) 0.7rem; background: var(--sky); overflow: clip; }
+/* The colours of the seven projects, folding away as the last page arrives. */
+.bands { position: absolute; inset: 0 0 auto; display: grid; pointer-events: none; }
+.bands i { height: calc(var(--fold, 0) * 7.2svh); }
+
+.poster { --room: calc(100vw - 2 * var(--gutter)); --room-up: max(calc(100svh - 14rem), 17rem); position: relative; align-self: end; justify-self: start; }
+
+/* What he says. It sits over the k and grows upwards, with its point at his mouth. */
+.says { --em: calc(min(var(--room) / 2.2282, var(--room-up) / 1.0262)); position: absolute; left: calc(var(--em) * 1.535); bottom: calc(var(--em) * 0.835); width: max-content; max-width: min(calc(var(--room) - var(--em) * 1.535), 25rem); padding: 0.95rem 1.3rem 1.05rem; border-radius: 1.5rem; background: var(--canary); font-size: clamp(1.1rem, 1.6vw, 1.75rem); font-weight: 600; line-height: 1.22; letter-spacing: -0.01em; overflow-wrap: anywhere; transform-origin: 0 60%; }
+.says::before { content: ""; position: absolute; right: calc(100% - 0.35rem); top: 50%; width: 1.3rem; height: 1.5rem; background: inherit; clip-path: polygon(100% 0, 0 62%, 100% 100%); }
+
+/* What the visitor says back: one sentence with two gaps. */
+.reply { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 1rem 1.5rem; margin-top: 1.4rem; padding: 0.5rem 0.5rem 0.5rem 1.7rem; border-radius: 99rem; background: var(--white); font-size: clamp(1.05rem, 1.8vw, 2rem); font-weight: 500; }
+.reply p { text-wrap: wrap; }
+.reply input, .reply select { padding: 0.15em 0.25em; border: 0; border-bottom: 2px solid var(--ink); border-radius: 0.2em 0.2em 0 0; background-color: transparent; color: inherit; font: inherit; font-weight: 700; line-height: 1.3; transition: background-color 0.2s; }
+.reply input { width: calc(max(8.5, var(--n) + 2) * 1ch); min-width: 8.5ch; max-width: 100%; }
+@supports (field-sizing: content) { .reply input { width: auto; field-sizing: content; } }
+.reply input::placeholder { color: color-mix(in srgb, var(--ink) 64%, white); font-weight: 500; opacity: 1; }
+.reply select { appearance: none; field-sizing: content; max-width: 100%; padding-right: 1.15em; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%232b1a7e' stroke-width='2.6'%3E%3Cpath d='m2 5 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 0.2em center / 0.68em; cursor: pointer; text-overflow: ellipsis; }
+.reply :is(input, select):hover { background-color: color-mix(in srgb, var(--sky) 34%, white); }
+.reply :is(input, select):focus { outline: 2px solid var(--ink); outline-offset: 1px; background-color: var(--canary); }
+.reply :global(.button) { flex: none; }
+.note { margin-top: 0.55rem; padding-inline: 1.7rem; font-size: 0.9375rem; line-height: 1.4; }
+
+/* Upright screens: "Let's" across the page, him twice as tall as the letters,
+   and a k that has grown to meet his shoulder. He talks over the "ta". */
+@media (max-aspect-ratio: 11/10) {
+  .contact { min-height: 0; padding-top: 3.4rem; padding-bottom: 1.6rem; }
+  .poster { --room-up: 200svh; }
+  .poster [data-phrase] { --h: 2; --lets: 0.931; --lets-up: 2.07; --wall: 1.42; }
+  .says { --em: calc(var(--room) / 2.579); left: 0; bottom: auto; top: calc(var(--em) * 0.83); max-width: calc(var(--em) * 1.24); font-size: clamp(0.975rem, 3.1vw, 1.7rem); padding: 0.75rem 0.95rem 0.85rem; border-radius: 1.2rem; transform-origin: 100% 20%; }
+  .says::before { right: auto; left: calc(100% - 0.35rem); top: 0.9rem; clip-path: polygon(0 0, 100% 38%, 0 100%); }
+}
+@media (max-width: 60rem) and (max-aspect-ratio: 11/10) {
+  .reply { flex-direction: column; align-items: stretch; padding: 1.1rem 1.25rem 1.25rem; border-radius: 1.6rem; font-size: 1.25rem; }
+  .reply p { line-height: 2.05; }
+  .note { padding-inline: 0; }
+}

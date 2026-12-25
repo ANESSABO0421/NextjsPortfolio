@@ -16,9 +16,7 @@ export default function CopyEmail() {
   };
   return (
     <button type="button" className="link" onClick={copy}>
-      <span aria-live="polite">
-        {state === "done" ? "Copied" : state === "failed" ? "Couldn’t copy, select it above" : "Copy email address"}
-      </span>
+      <span aria-live="polite">{state === "done" ? "Copied" : state === "failed" ? `Couldn’t copy. It’s ${site.email}` : "Copy my email address"}</span>
     </button>
   );
 }

@@ -2,56 +2,34 @@
 
 import { useEffect } from "react";
 import Lenis from "lenis";
-import { gsap, isTouchDevice, ScrollTrigger } from "@/lib/gsap";
+import { gsap, isTouchDevice, prefersReducedMotion, ScrollTrigger } from "@/lib/gsap";
 import { setLenis } from "@/lib/stores";
 
-const easeOutExpo = (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t));
-
 /**
- * Lenis smooth scrolling, driven by GSAP's ticker so Lenis, ScrollTrigger and
- * every other per-frame animation on the page share one requestAnimationFrame
- * loop.
+ * Smooths the wheel only. Touch scrolling is already smooth, and anyone who
+ * asked for less motion gets the browser's own scrolling. Lenis runs on GSAP's
+ * ticker so it, ScrollTrigger and the paper all share one frame loop.
  */
 export default function SmoothScrollProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
-    // Lenis listens to touches in a way that makes the browser wait for scripts
-    // before every swipe. Native touch scrolling is already smooth.
-    if (isTouchDevice()) {
-      void document.fonts?.ready.then(() => ScrollTrigger.refresh());
-      return;
-    }
-
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    const lenis = new Lenis({
-      autoRaf: false,
-      duration: 1.15,
-      easing: easeOutExpo,
-      smoothWheel: !reduceMotion,
-      // Native momentum on touch — syncing touch through Lenis feels laggy on iOS.
-      syncTouch: false,
-      touchMultiplier: 1.2,
-      wheelMultiplier: 1,
-      autoResize: true,
-      stopInertiaOnNavigate: true,
-    });
-
-    lenis.on("scroll", ScrollTrigger.update);
-
-    const tick = (time: number) => lenis.raf(time * 1000);
-    gsap.ticker.add(tick);
-    // Lag smoothing would make scroll-linked animations drift from the
-    // actual scroll position after a dropped frame.
-    gsap.ticker.lagSmoothing(0);
-
-    setLenis(lenis);
-
-    // Web fonts swapping in change text metrics, which moves every trigger's
-    // start/end — re-measure once they have settled.
     let cancelled = false;
+    // Web fonts swapping in move every trigger's start and end.
     void document.fonts?.ready.then(() => {
       if (!cancelled) ScrollTrigger.refresh();
     });
+    if (isTouchDevice() || prefersReducedMotion()) {
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    const lenis = new Lenis({ autoRaf: false, lerp: 0.11, wheelMultiplier: 1, stopInertiaOnNavigate: true });
+    lenis.on("scroll", ScrollTrigger.update);
+    const tick = (time: number) => lenis.raf(time * 1000);
+    gsap.ticker.add(tick);
+    // Lag smoothing would let scroll-linked motion drift after a dropped frame.
+    gsap.ticker.lagSmoothing(0);
+    setLenis(lenis);
 
     return () => {
       cancelled = true;

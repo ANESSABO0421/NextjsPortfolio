@@ -1,0 +1,36 @@
+/* The phrase stands on the edge of the white part of the page. */
+.page { min-height: 100svh; background: var(--white); }
+.top { --room: calc(100vw - 2 * var(--gutter)); --room-up: 44svh; display: grid; justify-content: start; padding: calc(var(--bar) + clamp(1rem, 4svh, 2.4rem)) var(--gutter) 0; background: var(--sky); }
+.columns { position: relative; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 3rem clamp(2rem, 7vw, 8rem); align-items: start; padding: clamp(1.8rem, 5svh, 3.2rem) var(--gutter) clamp(3rem, 9svh, 6rem); background: var(--white); }
+
+.form { display: grid; gap: 1.6rem; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem; }
+.field { display: grid; gap: 0.45rem; }
+.field label, .topics legend { font-weight: 700; }
+.field label span { font-weight: 450; }
+.field input, .field textarea { width: 100%; padding: 0.95rem 1.1rem; border: 2px solid color-mix(in srgb, var(--ink) 34%, white); border-radius: 0.8rem; background: var(--white); color: inherit; font: inherit; line-height: 1.4; transition: border-color 0.2s; }
+.field textarea { resize: vertical; min-height: 9.5rem; }
+.field input:hover, .field textarea:hover { border-color: var(--ink); }
+.field input:focus, .field textarea:focus { outline: 3px solid var(--canary); outline-offset: 0; border-color: var(--ink); }
+.field [aria-invalid="true"] { border-color: var(--red); }
+.error { color: var(--red); font-weight: 600; }
+
+.topics { border: 0; }
+.topics div { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+.topics label { position: relative; }
+.topics input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.topics span { display: block; padding: 0.7rem 1.15rem; border-radius: 99rem; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ink) 34%, white); font-weight: 600; line-height: 1.2; transition: background-color 0.2s, color 0.2s; }
+.topics label:hover span { box-shadow: inset 0 0 0 2px var(--ink); }
+.topics input:checked + span { background: var(--ink); color: var(--white); box-shadow: none; }
+.topics input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+.send { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 1.4rem; }
+.send p { flex: 1 1 16rem; }
+
+.aside { display: grid; gap: 1.8rem; }
+.aside h2 { font-weight: 700; }
+.aside p { font-size: 1.1875rem; overflow-wrap: anywhere; }
+.aside a:not(:global(.link)):hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.2em; }
+
+@media (max-width: 60rem) { .columns { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 34rem) { .pair { grid-template-columns: minmax(0, 1fr); } }

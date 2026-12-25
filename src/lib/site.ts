@@ -11,13 +11,9 @@ export const site = {
   phone: "+91 75920 89970",
   phoneHref: "tel:+917592089970",
   region: "Kerala, India",
-  // Kerala's geographic centre — the same coordinate the preloader and footer print.
-  coordinates: "10.8505° N, 76.2711° E",
   timeZone: "Asia/Kolkata",
   resume: "/Anees_Resume.pdf",
   resumeFileName: "Anees-Aboobacker-Resume.pdf",
-  portrait: "/anees-aboo3.png",
-  portraitStudio: "/Anees.png",
   portraitCasual: "/anees-casual.jpg",
   summary:
     "Full Stack (MERN) Developer building production ERP, HRMS, and real-time platforms. Currently developing a multi-tenant HRMS serving 6 role-based dashboards — owning the Leave Management module and leading frontend and backend architecture refactoring. Skilled in REST API design, JWT authentication, RBAC, Socket.io, and MongoDB query optimization.",
@@ -40,8 +36,7 @@ export const site = {
 
 export const navigation = [
   { href: "/#about", label: "About" },
-  { href: "/#works", label: "Work" },
+  { href: "/#work", label: "Work" },
   { href: "/#experience", label: "Experience" },
-  { href: "/#skills", label: "Stack" },
   { href: "/contact", label: "Contact" },
 ] as const;

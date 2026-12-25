@@ -1,0 +1,45 @@
+.section { position: relative; z-index: 1; height: 270svh; background: var(--white); }
+.stage { position: sticky; top: 0; height: 100svh; min-height: 36rem; overflow: clip; padding: calc(clamp(1.8rem, 6svh, 4rem) + var(--bar-now, 0px)) var(--gutter) clamp(1.2rem, 4svh, 2.5rem); transition: padding 0.5s var(--ease-lay); display: flex; flex-direction: column; justify-content: space-between; }
+
+/* ── The checklist ────────────────────────────────────────────────── */
+.list { font-size: min(5.6vw, 11svh); margin-bottom: 6svh; }
+.name { position: relative; display: block; width: fit-content; padding: 0.02em 0.14em 0.08em; margin-left: -0.14em; line-height: 1.1; text-align: left; transition: color 0.4s; }
+.name:focus-visible { outline-offset: 0; }
+.name del { position: relative; z-index: 1; text-decoration: none; }
+/* Highlighter first, then the pen. */
+.name::before { content: ""; position: absolute; inset: 0.12em 0 0.02em; background: var(--canary); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.45s var(--ease-lay); }
+.pen { position: absolute; z-index: 2; left: -2%; top: 18%; width: 104%; height: 74%; overflow: visible; pointer-events: none; }
+.pen path { fill: none; stroke: #1c2fb8; stroke-width: 0.085em; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 0.5s var(--ease-turn), opacity 0.05s; }
+.item[data-on="true"] .name::before { transform: scaleX(1); }
+.item[data-struck="true"] .pen path { stroke-dashoffset: 0; opacity: 1; }
+.item[data-struck="true"]:not([data-on="true"]) .name { color: color-mix(in srgb, var(--ink) 58%, white); }
+
+/* ── The card ─────────────────────────────────────────────────────── */
+.card { --width: min(25.5vw, 46svh); position: absolute; right: calc(var(--gutter) + 2vw); top: 50%; width: var(--width); aspect-ratio: 720 / 1018; translate: 0 -46%; perspective: 1600px; }
+.flipper { position: absolute; inset: 0; transform-style: preserve-3d; rotate: 2deg; }
+.face { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; filter: drop-shadow(0 1.6rem 2rem rgb(43 26 126 / 0.28)); }
+.face:last-child { transform: rotateY(180deg); }
+/* Paper is square, software is round. */
+.face[data-kind="software"] { border-radius: 1.3rem; }
+
+.what { position: absolute; right: calc(var(--gutter) + 2vw); bottom: clamp(1.2rem, 4svh, 2.5rem); width: min(25.5vw, 46svh); display: grid; gap: 0.2rem; justify-items: start; font-size: 1.25rem; line-height: 1.28; font-weight: 500; visibility: hidden; opacity: 0; translate: 0 0.6rem; }
+.what ins { text-decoration: none; }
+.item[data-on="true"] .what { visibility: visible; opacity: 1; translate: 0 0; transition: opacity 0.35s 0.55s, translate 0.6s var(--ease-lay) 0.55s; }
+
+@media (min-aspect-ratio: 11/10) {
+  .card { translate: 0 -53%; }
+}
+
+@media (max-aspect-ratio: 11/10) {
+  .stage { justify-content: flex-start; gap: 0.6rem; padding-top: calc(1.6rem + var(--bar-now, 0px)); }
+  .stage h2 { font-size: min(11.8vw, 6.6svh); }
+  .card { --width: min(46vw, 27svh); left: var(--gutter); right: auto; top: calc(1.6rem + var(--bar-now, 0px) + min(11.8vw, 6.6svh) * 1.9 + 1.8rem); transition: top 0.5s var(--ease-lay); translate: 0 0; }
+  .what { left: calc(var(--gutter) + min(46vw, 27svh) + 1.4rem); right: var(--gutter); top: calc(1.6rem + var(--bar-now, 0px) + min(11.8vw, 6.6svh) * 1.9 + 2rem); bottom: auto; width: auto; font-size: 1.1rem; gap: 0.6rem; }
+  .list { margin-block: auto 4svh; font-size: min(7vw, 6svh); }
+  .name { padding-block: 0.1em 0.16em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .section { height: auto; }
+  .stage { position: relative; }
+}

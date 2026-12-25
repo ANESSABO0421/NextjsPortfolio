@@ -1,36 +1,37 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Anees Aboobacker, portfolio
 
-## Getting Started
-
-First, run the development server:
+Next.js 16, React 19, GSAP, Lenis and a little hand-written WebGL2. Every page is static.
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Where to change things
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| What | File |
+| --- | --- |
+| Name, email, phone, links, menu | `src/lib/site.ts` |
+| Projects: text, colour, order, links | `src/lib/projects.ts` |
+| Jobs and education | `src/lib/experience.ts` |
+| Tools in the dock | `src/lib/skills.ts` |
+| The sentence and figures under the hero | `src/components/home/about.tsx` |
+| The two cut-out photos | `public/people/`, measured in `src/lib/people.ts` |
+| What people can choose to write about | `src/lib/letter.ts` |
+| Colours, type and page transitions | `src/app/globals.css` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Changing the photos
 
-## Learn More
+Both are transparent PNGs, cropped close to the hair and the elbows.
 
-To learn more about Next.js, take a look at the following resources:
+- `cover.png` stands in the middle of the name on the home page. `src/lib/people.ts` says how far down the picture the forearms are, and the screens hang from that line. A new pose needs new numbers.
+- `lean.png` is the "l" in "Let's talk". How tall he is and where the "k" goes is worked out at the top of `src/components/contact/lets-talk.module.css`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Adding a project
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Add an entry to `src/lib/projects.ts`. The `id` is its address: `/work/<id>`.
+2. Put a silent 16:9 loop in `public/film/<id>.mp4` (1280 × 720, 10 to 25 seconds, under 2 MB) and its first frame in `public/film/<id>.jpg`.
+3. Run `npm run films` to rebuild the video that the ring on the home page plays. It holds up to nine projects.
+4. Add a 1200 × 630 preview to `public/og/<id>.jpg` for links shared on social media.
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+To swap a film, give the new file a new name: browsers keep the old one for a year.

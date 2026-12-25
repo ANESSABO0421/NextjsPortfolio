@@ -1,119 +1,70 @@
-export type RoleKind = "internship" | "employment" | "studio";
+/** Year and month, January = 1. */
+export type Month = readonly [year: number, month: number];
 
 export interface Role {
   id: string;
   company: string;
-  /** Short name used on the route map where space is tight. */
-  short: string;
-  /** Printed under each stop on the route map, metro-sign style. */
-  station: string;
-  /** The same place name in Malayalam, as on a bus destination board. */
-  stationMl?: string;
-  location: string;
   title: string;
-  start: string;
-  end: string;
-  current: boolean;
-  kind: RoleKind;
-  /** Full résumé bullets. */
+  location: string;
+  from: Month;
+  /** Left out while he still works there. */
+  to?: Month;
   points: string[];
-  /** Condensed, still-factual bullets for the route-map cards. */
-  brief: string[];
   stack: string[];
 }
 
-// Chronological — the route map reads left to right, oldest stop first.
+// Oldest first, the way a register fills up.
 export const roles: Role[] = [
   {
     id: "softroniics",
     company: "Softroniics",
-    short: "Softroniics",
-    station: "Perinthalmanna",
-    stationMl: "പെരിന്തൽമണ്ണ",
+    title: "MERN stack developer, intern",
     location: "Perinthalmanna",
-    title: "MERN Stack Developer Intern",
-    start: "May 2025",
-    end: "Nov 2025",
-    current: false,
-    kind: "internship",
+    from: [2025, 5],
+    to: [2025, 11],
     points: [
-      "Developed full-stack features with React.js and Node.js/Express.js, owning end-to-end delivery from API design to UI integration.",
-      "Implemented JWT authentication, RBAC, and modular middleware routing; optimized MongoDB queries via compound indexing and integrated Socket.io real-time broadcasting.",
-    ],
-    brief: [
-      "Shipped full-stack features end to end — from API design to UI integration.",
-      "JWT auth, RBAC and modular middleware; compound indexes on hot MongoDB queries; Socket.io broadcasting.",
+      "Shipped full-stack features end to end, from API design to the interface.",
+      "Added JWT authentication, role-based access and modular middleware, compound indexes on busy MongoDB queries, and Socket.io broadcasting.",
     ],
     stack: ["React.js", "Node.js", "Express.js", "MongoDB", "JWT", "Socket.io"],
   },
   {
     id: "necttos",
-    company: "Necttos OPC Private Limited",
-    short: "Necttos",
-    station: "Pattambi",
-    stationMl: "പട്ടാമ്പി",
+    company: "Necttos",
+    title: "Full-stack developer",
     location: "Pattambi",
-    title: "Full Stack Developer",
-    start: "Nov 2025",
-    end: "Apr 2026",
-    current: false,
-    kind: "employment",
+    from: [2025, 11],
+    to: [2026, 4],
     points: [
-      "Built a Transfer Certificate generation module with Node.js and PDFKit, automating dynamic PDF creation and eliminating 100% of manual processing.",
-      "Architected a React.js ERP frontend with reusable components, data-heavy tables, dashboards, and multi-step forms across 5+ feature modules, backed by an Alumni Management system using MongoDB aggregation pipelines.",
-      "Designed RESTful APIs serving both React.js web and React Native mobile clients, and fixed a critical React Native form bug that let empty values overwrite existing records.",
-    ],
-    brief: [
-      "Transfer Certificate module with Node.js + PDFKit — manual processing eliminated entirely.",
-      "React ERP frontend across 5+ modules; Alumni Management on MongoDB aggregation pipelines.",
-      "REST APIs shared by web and React Native clients; fixed a form bug that overwrote records.",
+      "Built a transfer certificate module with Node.js and PDFKit that removed the manual work completely.",
+      "Built the React frontend of an ERP across five and more modules: data-heavy tables, dashboards, multi-step forms, and alumni management on MongoDB aggregation pipelines.",
+      "Designed REST APIs shared by the web app and React Native, and fixed a form bug that let empty values overwrite saved records.",
     ],
     stack: ["React.js", "React Native", "Node.js", "MongoDB", "PDFKit"],
   },
   {
     id: "skiaflow",
     company: "SkiaFlow",
-    short: "SkiaFlow",
-    station: "Remote",
+    title: "Founder and full-stack developer",
     location: "Remote",
-    title: "Founder & Full Stack Developer",
-    start: "Apr 2026",
-    end: "Present",
-    current: true,
-    kind: "studio",
+    from: [2026, 4],
     points: [
-      "Founded a freelance software studio and delivered 2 end-to-end client products — the Malappuram FC Ultras community platform and the KrisCorp corporate website.",
-      "Architected REST APIs and JWT/RBAC authentication, and owned requirements gathering, deployment on Vercel and Render, and post-launch maintenance.",
-    ],
-    brief: [
-      "Founded a freelance studio; delivered Malappuram FC Ultras and KrisCorp end to end.",
-      "REST APIs and JWT/RBAC auth, plus requirements, Vercel/Render deploys and maintenance.",
+      "Founded a freelance studio and delivered two client products end to end: Malappuram FC Ultras and KrisCorp.",
+      "Handle all of it, from requirements and REST APIs to deployment on Vercel and Render, and maintenance after launch.",
     ],
     stack: ["Next.js", "React.js", "Node.js", "Express.js", "MongoDB", "Vercel"],
   },
   {
     id: "xynex",
-    company: "XY-NEX Learning & Alans Academy",
-    short: "XY-NEX & Alans",
-    station: "Kozhikode",
-    stationMl: "കോഴിക്കോട്",
+    company: "XY-NEX and Alans Academy",
+    title: "Full-stack developer",
     location: "Kozhikode",
-    title: "Full Stack Developer",
-    start: "Jul 2026",
-    end: "Present",
-    current: true,
-    kind: "employment",
+    from: [2026, 7],
     points: [
-      "Own the Leave Management module of a multi-tenant HRMS serving 6 user roles across 2 institutional branches, with a Department Head → HR → Admin approval workflow.",
-      "Built a leave quota engine enforcing monthly and annual paid-leave caps with half-day splitting and week-off exclusion; resolved 15+ production defects across approval, rejection, and quota calculation.",
-      "Re-architected 6,000+ lines of monolithic React components into 50+ modular components, custom hooks, and Context providers, and split a 571-line Express controller into controller and service layers.",
-      "Implemented Socket.io notifications with room-scoped broadcasting and presence, plus node-cron jobs for reminders and automated daily attendance closing.",
-    ],
-    brief: [
-      "Own Leave Management in a multi-tenant HRMS — 6 roles, 2 branches, Dept Head → HR → Admin approvals.",
-      "Leave quota engine with monthly/annual caps, half-days and week-offs; 15+ production defects resolved.",
-      "6,000+ lines of monolithic React re-architected into 50+ components; a 571-line controller split into services.",
-      "Socket.io notifications with rooms and presence; node-cron reminders and automatic attendance closing.",
+      "Own the leave module of a multi-tenant HRMS: six roles, two branches, and approvals that go from department head to HR to admin.",
+      "Built the quota engine behind it, with monthly and annual caps, half days and week-offs, and resolved more than 15 production defects.",
+      "Took 6,000+ lines of monolithic React apart into 50+ components, hooks and providers, and split a 571-line controller into services.",
+      "Added Socket.io notifications with rooms and presence, and scheduled jobs for reminders and closing attendance.",
     ],
     stack: ["React.js", "Node.js", "Express.js", "MongoDB", "Socket.io", "node-cron"],
   },
@@ -121,12 +72,14 @@ export const roles: Role[] = [
 
 export const education = {
   degree: "B.Sc. Computer Science",
-  school: "GEMS Arts & Science College",
-  campus: "Ramapuram",
+  school: "GEMS Arts & Science College, Ramapuram",
   university: "Calicut University",
-  period: "2022 — 2025",
+  period: "2022 to 2025",
 };
 
-export const certifications = [
-  { title: "AI Hackathon Participant", issuer: "Softroniics", year: "2025" },
-];
+/** Months since year 0, so two months can be compared and subtracted. */
+export const monthIndex = ([year, month]: Month) => year * 12 + month - 1;
+
+const names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export const monthName = ([year, month]: Month) => `${names[month - 1]} ${year}`;
+export const monthInitial = (index: number) => names[((index % 12) + 12) % 12][0];

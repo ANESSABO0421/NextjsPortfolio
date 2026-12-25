@@ -8,13 +8,23 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <main id="main" className="flex min-h-[100svh] flex-col justify-end bg-[var(--yellow)] px-[var(--gutter)] pb-16 pt-28">
-      <h1 className="display headline max-w-[12ch]">This bus doesn’t stop here.</h1>
-      <p className="lead mt-6">The page has moved or never existed.</p>
-      <p className="mt-8 flex flex-wrap gap-x-7 gap-y-4">
-        <TransitionLink href="/" label="Home" className="link">Go to the home page</TransitionLink>
-        <TransitionLink href="/#works" label="Work" className="link">See the work</TransitionLink>
-      </p>
+    <main
+      id="main"
+      tabIndex={-1}
+      style={{ display: "flex", flexDirection: "column", justifyContent: "flex-end", alignItems: "flex-start", gap: "1.6rem", minHeight: "100svh", padding: "calc(var(--bar) + 2rem) var(--gutter) clamp(2rem, 7svh, 4.5rem)", background: "var(--canary)" }}
+    >
+      <h1 className="shout" style={{ fontSize: "min(15vw, 32svh)", lineHeight: 0.86 }}>
+        Nothing here.
+      </h1>
+      <p className="lead">This page has moved, or it never existed.</p>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "0.8rem" }}>
+        <TransitionLink href="/" turn="lift" className="button">
+          Go to the home page
+        </TransitionLink>
+        <TransitionLink href="/#work" turn="lift" className="button plain">
+          See my work
+        </TransitionLink>
+      </div>
     </main>
   );
 }

@@ -1,0 +1,39 @@
+/* One phrase as one solid block: "Let's" on top of "ta", and him exactly as
+   tall as the two together. Every number is in ems of the big letters: the
+   letters' own shapes (0.71 to the top of the k, 0.526 to the top of the a)
+   and his outline in the photo. The parent says how much room there is, with
+   --room across and --room-up. */
+.phrase [data-k] { cursor: pointer; }
+.phrase {
+  --h: 1.02;          /* him, shoe to hair */
+  --lets: 0.427;      /* size of "Let's", which makes it as wide as "ta" */
+  --lets-up: 0.723;   /* its baseline above theirs */
+  --shift: 0;         /* where "ta" starts */
+  --wall: 0.71;       /* how high the k goes */
+  --open: 1;          /* 0: a plain l still stands there. 1: there is room for him. */
+  --wide: calc(var(--shift) + 1.863 + 0.358 * var(--h));
+  --tall: max(var(--h), var(--lets-up) + 0.71 * var(--lets));
+  position: relative;
+  width: calc(var(--wide) * 1em);
+  height: calc(var(--tall) * 1em);
+  font-size: min(calc(var(--room) / var(--wide)), calc(var(--room-up, 200svh) / var(--tall)));
+  letter-spacing: -0.028em;
+  white-space: nowrap;
+  user-select: none;
+}
+/* In a line this high, the baseline sits exactly on the bottom edge. */
+.word { position: absolute; bottom: 0; display: block; margin: -0.03em -0.12em -0.03em -0.03em; padding: 0.03em 0.12em 0.03em 0.03em; line-height: 0.71; overflow: clip; }
+.word i { display: inline-block; font-style: normal; }
+.lets { left: -0.058em; bottom: calc(var(--lets-up) / var(--lets) * 1em); font-size: calc(var(--lets) * 1em); letter-spacing: -0.028em; }
+.ta { left: calc((var(--shift) - 0.01) * 1em); }
+.l { left: calc((var(--shift) + 1.196) * 1em); visibility: hidden; }
+/* Cut off along the baseline only: this one may grow upwards. */
+.k { position: absolute; left: calc((var(--shift) + 1.139 + 0.358 * var(--h)) * 1em); bottom: 0; width: 0.703em; height: 0.71em; line-height: 0.71; clip-path: inset(-3em -1em -0.012em -1em); translate: calc((0.327 - 0.358 * var(--h)) * (1 - var(--open)) * 1em) 0; transform-origin: 88% 100%; }
+.k i { position: relative; display: block; font-style: normal; }
+/* Extra height for the k, where he would otherwise have nothing to lean on. */
+.stem { position: absolute; left: 0.0505em; bottom: 0; width: 0.196em; height: calc(var(--wall) * 1em); background: currentColor; transform-origin: 50% 100%; }
+.slot { position: absolute; left: calc((var(--shift) + 1.203 - 0.115 * var(--h)) * 1em); bottom: calc(var(--h) * -0.0129em); width: calc(var(--h) * 0.587em); height: calc(var(--h) * 1.06em); overflow: clip; pointer-events: none; }
+.him { position: absolute; left: calc(var(--h) * 0.1em); bottom: 0; width: calc(var(--h) * 0.3871em); height: auto; max-width: none; transform-origin: 45% 98.5%; }
+
+/* All on one line, for the top of a page that is wide enough. */
+@media (min-aspect-ratio: 11/10) { .phrase[data-line] { --lets: 1; --lets-up: 0; --shift: 2.97; } }

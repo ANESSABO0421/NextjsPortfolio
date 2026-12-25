@@ -1,0 +1,16 @@
+.section { position: relative; z-index: 1; background: var(--white); padding: clamp(6rem, 20svh, 13rem) var(--gutter) clamp(4rem, 14svh, 9rem); }
+/* A paragraph set as large as a headline, with pictures sitting in the lines. */
+.say { max-width: 82rem; font-size: clamp(1.95rem, 5.1vw, 6.4rem); line-height: 1.14; text-wrap: pretty; }
+.say span[data-word] { display: inline; }
+.pill { position: relative; display: inline-block; vertical-align: -0.12em; width: 1.75em; height: 0.8em; margin-inline: 0.06em; border-radius: 99em; overflow: clip; background: var(--ink); }
+.pill img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Nine films in one picture: blow it up and slide the right one into view. */
+.pill video { --tile: calc(1.75em * 9 / 16); position: absolute; width: 300%; max-width: none; height: calc(3 * var(--tile)); object-fit: fill; }
+.pill.face { background: var(--pink); }
+
+.figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.4rem clamp(1.2rem, 3vw, 3.5rem); margin-top: clamp(4rem, 14svh, 9rem); }
+.figures div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 0.7rem; padding-top: 1rem; border-top: 3px solid var(--ink); }
+.figures dd { font-size: clamp(2.5rem, 5vw, 6.2rem); line-height: 0.9; font-variant-numeric: tabular-nums; }
+.figures dt { max-width: 15rem; line-height: 1.3; font-weight: 500; }
+
+@media (max-width: 52rem) { .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

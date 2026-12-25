@@ -1,20 +1,20 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { gsap, ScrollTrigger, prefersReducedMotion } from "@/lib/gsap";
+import { prefersReducedMotion, ScrollTrigger } from "@/lib/gsap";
 import { getLenis } from "@/lib/stores";
 
+/** "lay" puts the new page on top of the pile; "lift" takes the top one away. */
+export type Turn = "lay" | "lift";
+
 export interface NavigateOptions {
-  /** Shown large on the curtain while the next route loads. */
-  label?: string;
+  turn?: Turn;
+  /** Element on this page that becomes the next page's film. */
+  film?: HTMLElement | null;
 }
 
-interface TransitionContextValue {
-  navigate: (href: string, options?: NavigateOptions) => void;
-}
-
-const TransitionContext = createContext<TransitionContextValue | null>(null);
+const TransitionContext = createContext<{ navigate: (href: string, options?: NavigateOptions) => void } | null>(null);
 
 export function usePageTransition() {
   const context = useContext(TransitionContext);
@@ -22,143 +22,165 @@ export function usePageTransition() {
   return context;
 }
 
-const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-
-/** Scrolls to a section on the current page, accounting for pin spacers. */
+/** Scrolls to a section on the current page: to its top edge, not to the heading that carries the id. */
 export function scrollToHash(hash: string, immediate = false) {
-  const target = hash ? document.querySelector<HTMLElement>(hash) : null;
+  const named = hash.length > 1 ? document.querySelector<HTMLElement>(hash) : null;
+  if (!named) return false;
+  const target = named.closest("section") ?? named;
   const lenis = getLenis();
-  if (!target) return;
-  if (lenis) {
-    lenis.scrollTo(target, immediate ? { immediate: true, force: true } : { duration: 1.6, force: true });
-  } else {
-    target.scrollIntoView({ behavior: immediate ? "auto" : "smooth" });
-  }
+  if (lenis) lenis.scrollTo(target, immediate ? { immediate: true, force: true } : { duration: 1.4, force: true });
+  else target.scrollIntoView({ behavior: immediate || prefersReducedMotion() ? "auto" : "smooth" });
+  return true;
 }
 
+function jumpTo(y: number) {
+  window.scrollTo(0, y);
+  getLenis()?.scrollTo(y, { immediate: true, force: true });
+}
+
+const inView = (element: HTMLElement) => {
+  const box = element.getBoundingClientRect();
+  return box.bottom > 0 && box.top < window.innerHeight && box.width > 0;
+};
+const projectOf = (path: string) => /^\/work\/([^/]+)/.exec(path)?.[1];
+
 /**
- * Route transitions: the three livery stripes drive across the screen one
- * after another, the route swaps underneath, and they drive off the far side.
+ * Route changes, drawn as sheets of paper with the View Transitions API.
+ * Links go through `navigate`; the back and forward buttons are caught here so
+ * they turn pages too, and land where the visitor left off. Browsers without
+ * the API, and visitors who prefer less motion, get a plain page change.
  */
 export default function TransitionProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const overlayRef = useRef<HTMLDivElement>(null);
-  const labelRef = useRef<HTMLElement>(null);
-  const activeRef = useRef(false);
-  const commitRef = useRef<{ path: string; resolve: () => void } | null>(null);
+  const current = useRef(pathname);
+  const pending = useRef<{ path: string; done: () => void } | null>(null);
+  const busy = useRef(false);
+  /** Where each page was left, and whether he was on screen there. */
+  const memory = useRef(new Map<string, { y: number; him: boolean }>());
 
-  // A navigation counts as done once the new pathname has rendered.
-  useEffect(() => {
-    const pending = commitRef.current;
-    if (pending && pending.path === pathname) {
-      commitRef.current = null;
-      pending.resolve();
-    }
+  // The provider's layout effect runs after the new page's own, so by now its
+  // scroll animations exist and can be measured.
+  useLayoutEffect(() => {
+    current.current = pathname;
+    if (pending.current?.path !== pathname) return;
+    pending.current.done();
+    pending.current = null;
   }, [pathname]);
+
+  const turnPage = useCallback((url: URL, change: () => void, options: NavigateOptions & { restore?: boolean; plain?: boolean }) => {
+    if (busy.current) return;
+    busy.current = true;
+    const root = document.documentElement;
+    const from = current.current;
+    const { turn = "lay" } = options;
+    // He walks from one "Let's talk" to the other, if he is in sight at both ends.
+    const him = document.querySelector<HTMLElement>("[data-carry]");
+    const seen = !!him && inView(him);
+    memory.current.set(from, { y: window.scrollY, him: seen });
+    const walks = seen && (options.restore ? memory.current.get(url.pathname)?.him : url.pathname === "/contact");
+    getLenis()?.stop();
+
+    // One film may carry over: the one that was clicked, or the one on top of a
+    // project page. Two elements must never share the name, so it is given out
+    // here and taken back afterwards.
+    const leaving = options.film ?? document.querySelector<HTMLElement>("[data-hero-film]");
+    const carries = !!leaving && inView(leaving);
+    let arriving: HTMLElement | null = null;
+    let meeting: HTMLElement | null = null;
+    const update = async () => {
+      if (leaving) leaving.style.viewTransitionName = "";
+      if (him) him.style.viewTransitionName = "";
+      await new Promise<void>((resolve) => {
+        const timeout = window.setTimeout(resolve, 3600);
+        pending.current = {
+          path: url.pathname,
+          done: () => {
+            window.clearTimeout(timeout);
+            resolve();
+          },
+        };
+        change();
+      });
+      getLenis()?.resize();
+      ScrollTrigger.clearScrollMemory();
+      jumpTo(options.restore ? (memory.current.get(url.pathname)?.y ?? 0) : 0);
+      ScrollTrigger.refresh();
+      if (!options.restore && url.hash) scrollToHash(url.hash, true);
+      ScrollTrigger.update();
+      if (walks) {
+        meeting = document.querySelector<HTMLElement>("[data-carry]");
+        if (meeting) meeting.style.viewTransitionName = "him";
+      }
+      if (!carries) return;
+      arriving = document.querySelector<HTMLElement>(projectOf(url.pathname) ? "[data-hero-film]" : `[data-film="${projectOf(from)}"]`);
+      if (arriving && inView(arriving)) arriving.style.viewTransitionName = "film";
+    };
+    const finish = () => {
+      if (arriving) arriving.style.viewTransitionName = "";
+      if (meeting) meeting.style.viewTransitionName = "";
+      delete root.dataset.turn;
+      delete root.dataset.walks;
+      getLenis()?.start();
+      busy.current = false;
+      document.getElementById("main")?.focus({ preventScroll: true });
+    };
+
+    if (options.plain || prefersReducedMotion() || !document.startViewTransition) {
+      void update().then(finish);
+      return;
+    }
+    root.dataset.turn = turn;
+    // Tells the page he arrives on that he is already on his way.
+    if (walks) root.dataset.walks = "true";
+    if (carries) leaving.style.viewTransitionName = "film";
+    if (walks) him.style.viewTransitionName = "him";
+    const transition = document.startViewTransition(update);
+    transition.finished.then(finish, finish);
+    transition.ready.catch(() => undefined);
+  }, []);
 
   const navigate = useCallback(
     (href: string, options: NavigateOptions = {}) => {
-      if (activeRef.current) return;
       const url = new URL(href, window.location.href);
-
-      // Same page: just scroll there.
       if (url.pathname === window.location.pathname) {
-        if (url.hash) scrollToHash(url.hash);
-        else if (getLenis()) getLenis()?.scrollTo(0, { duration: 1.6, force: true });
-        else window.scrollTo({ top: 0, behavior: "smooth" });
-        return;
-      }
-
-      const overlay = overlayRef.current;
-      const label = labelRef.current;
-      if (!overlay || !label) {
-        router.push(href);
-        return;
-      }
-
-      activeRef.current = true;
-      const reduce = prefersReducedMotion();
-      const lenis = getLenis();
-      lenis?.stop();
-
-      label.textContent = options.label ?? "";
-      const bands = overlay.querySelectorAll("i");
-      gsap.set(overlay, { visibility: "visible", pointerEvents: "auto" });
-
-      const enter = gsap.timeline();
-      if (reduce) {
-        gsap.set(bands, { xPercent: 0, x: 0, opacity: 0 });
-        enter.to(bands, { opacity: 1, duration: 0.2 });
-      } else {
-        gsap.set(bands, { x: 0, xPercent: -101, opacity: 1 });
-        enter
-          .to(bands, { xPercent: 0, duration: 0.65, stagger: 0.09, ease: "power3.inOut" })
-          .fromTo(
-            label,
-            { opacity: 0, fontStretch: "75%" },
-            { opacity: 1, fontStretch: "110%", duration: 0.6, ease: "expo.out" },
-            0.5
-          );
-      }
-
-      const run = async () => {
-        await enter;
-
-        const committed = new Promise<void>((resolve) => {
-          commitRef.current = { path: url.pathname, resolve };
-          window.setTimeout(resolve, 3000);
-        });
-        router.push(url.pathname + url.search + url.hash, { scroll: false });
-        await committed;
-        commitRef.current = null;
-
-        // Let the new page's layout effects (pins, splits) settle first.
-        await nextFrame();
-        await nextFrame();
-        ScrollTrigger.refresh();
-        // Lenis still holds the previous page's height and would clamp to it.
-        lenis?.resize();
-        if (url.hash) {
-          scrollToHash(url.hash, true);
-        } else {
-          window.scrollTo(0, 0);
-          lenis?.scrollTo(0, { immediate: true, force: true });
+        if (!scrollToHash(url.hash)) {
+          const lenis = getLenis();
+          if (lenis) lenis.scrollTo(0, { duration: 1.4, force: true });
+          else window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
         }
-        lenis?.start();
-        const exit = gsap.timeline();
-        exit.to(label, { opacity: 0, duration: 0.2 });
-        if (reduce) exit.to(bands, { opacity: 0, duration: 0.2 });
-        else exit.to([...bands].reverse(), { xPercent: 101, duration: 0.65, stagger: 0.09, ease: "power3.inOut" }, 0.05);
-        await exit;
-
-        gsap.set(overlay, { visibility: "hidden", pointerEvents: "none" });
-        activeRef.current = false;
-        // A refresh puts back the scroll position it remembers, which can still
-        // be the previous page's. Forget it, and hold the current one.
-        const y = window.scrollY;
-        ScrollTrigger.clearScrollMemory();
-        ScrollTrigger.refresh();
-        if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
-      };
-
-      void run();
+        return;
+      }
+      turnPage(url, () => router.push(url.pathname + url.search + url.hash, { scroll: false }), options);
     },
-    [router]
+    [router, turnPage],
   );
+
+  // Back and forward: hold the event, start the transition, then hand the event
+  // to Next.js once the old page has been photographed.
+  useEffect(() => {
+    window.history.scrollRestoration = "manual";
+    let passing = false;
+    const onPop = (event: PopStateEvent) => {
+      if (passing) return;
+      const url = new URL(window.location.href);
+      if (url.pathname === current.current || busy.current) return;
+      event.stopImmediatePropagation();
+      const { state } = event;
+      turnPage(
+        url,
+        () => {
+          passing = true;
+          window.dispatchEvent(new PopStateEvent("popstate", { state }));
+          passing = false;
+        },
+        { turn: projectOf(url.pathname) && !projectOf(current.current) ? "lay" : "lift", restore: true, plain: event.hasUAVisualTransition },
+      );
+    };
+    window.addEventListener("popstate", onPop, { capture: true });
+    return () => window.removeEventListener("popstate", onPop, { capture: true });
+  }, [turnPage]);
 
   const value = useMemo(() => ({ navigate }), [navigate]);
-
-  return (
-    <TransitionContext.Provider value={value}>
-      {children}
-
-      <div ref={overlayRef} aria-hidden className="curtain">
-        <i style={{ background: "var(--green)" }} />
-        <i style={{ background: "var(--white)" }} />
-        <i style={{ background: "var(--maroon)" }} />
-        <strong ref={labelRef} className="display" />
-      </div>
-    </TransitionContext.Provider>
-  );
+  return <TransitionContext.Provider value={value}>{children}</TransitionContext.Provider>;
 }
